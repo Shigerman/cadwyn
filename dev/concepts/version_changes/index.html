@@ -638,6 +638,8 @@
       
         
       
+        
+      
     
     
     
@@ -1014,6 +1016,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../how_to/migrate_data_outside_of_routes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Migrate data outside of routes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -1034,8 +1064,6 @@
       
         
           
-        
-      
         
       
         
@@ -1421,7 +1449,7 @@
   <a href="#path-based-migration-specification" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Path-based migration specification
+        Migrations by path
       
     </span>
   </a>
@@ -1462,10 +1490,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#manual-body-migrations" class="md-nav__link">
+  <a href="#migrations-outside-of-routes" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Manual body migrations
+        Migrations outside of routes
       
     </span>
   </a>
@@ -1515,6 +1543,17 @@
   
     <nav class="md-nav" aria-label="Dependency re-execution warning">
       <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#background-tasks-added-by-dependencies" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Background tasks added by dependencies
+      
+    </span>
+  </a>
+  
+</li>
         
           <li class="md-nav__item">
   <a href="#versioned-dependencies" class="md-nav__link">
@@ -1688,34 +1727,6 @@
   
   
     <li class="md-nav__item">
-      <a href="../changelogs/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Changelogs (deprecated)
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="../testing/" class="md-nav__link">
         
   
@@ -1806,6 +1817,8 @@
   
     
     
+      
+        
       
         
       
@@ -1970,6 +1983,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../theory/architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -2103,7 +2144,7 @@
   <a href="#path-based-migration-specification" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Path-based migration specification
+        Migrations by path
       
     </span>
   </a>
@@ -2144,10 +2185,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#manual-body-migrations" class="md-nav__link">
+  <a href="#migrations-outside-of-routes" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Manual body migrations
+        Migrations outside of routes
       
     </span>
   </a>
@@ -2197,6 +2238,17 @@
   
     <nav class="md-nav" aria-label="Dependency re-execution warning">
       <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#background-tasks-added-by-dependencies" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Background tasks added by dependencies
+      
+    </span>
+  </a>
+  
+</li>
         
           <li class="md-nav__item">
   <a href="#versioned-dependencies" class="md-nav__link">
@@ -2269,8 +2321,8 @@
 
 
 <h1 id="version-changes">Version Changes<a class="headerlink" href="#version-changes" title="Permanent link">&para;</a></h1>
-<p>Version changes are the backbone of Cadwyn. They allow to describe things like "this field in that schema had a different name in an older version" or "this endpoint did not exist in all earlier versions".</p>
-<p>In Cadwyn, your business logic always works with a single version: HEAD, which represents your latest version. This approach decouples your business logic from versioning and allows you to support hundreds of API versions using the same database models and business logic, while staying sane.</p>
+<p>Version changes are the core of Cadwyn. They describe things like "this field in that schema had a different name in an older version" or "this endpoint did not exist in all earlier versions".</p>
+<p>In Cadwyn, your business logic always works with a single version: HEAD, from which Cadwyn generates every other version. This approach decouples your business logic from versioning and allows you to support hundreds of API versions using the same database models and business logic, while staying sane.</p>
 <p>Follow these steps to add a new version:</p>
 <ol>
 <li>Introduce a breaking change in your HEAD version</li>
@@ -2321,13 +2373,13 @@
     <span class="n">Version</span><span class="p">(</span><span class="s2">&quot;2022-11-16&quot;</span><span class="p">),</span>
 <span class="p">)</span>
 </code></pre></div>
-<p>Did you notice that the initial <code>2022-11-16</code> version has no version changes? That is intentional. How could it have breaking changes if there were no prior versions?</p>
+<p>The initial <code>2022-11-16</code> version has no version changes because there were no prior versions that it could break.</p>
 <h2 id="version">Version<a class="headerlink" href="#version" title="Permanent link">&para;</a></h2>
 <p><code>Version</code> is an ordered collection of version changes that describes when each version change occurred allowing Cadwyn to generate schemas and routes for all versions correctly, based on which version changes belong to which versions.</p>
 <h3 id="headversion">HeadVersion<a class="headerlink" href="#headversion" title="Permanent link">&para;</a></h3>
-<p>Cadwyn has a special HEAD version: it is the only version you will create manually and use directly in your business logic. Cadwyn generates all other versions from HEAD version. When handling an HTTP request, Cadwyn first validates it against the requested API version. Then all the converters from the requested API version up to the latest API version are applied to it. Finally, Cadwyn converts the request to the requested schema from HEAD version (the schema that was used to generate the versioned schema from the requested API version).</p>
+<p>Cadwyn has a special HEAD version: it is the only version you will create manually and use directly in your business logic. Cadwyn generates all other versions from HEAD version. When handling an HTTP request, Cadwyn first validates it against the requested API version. Then all the data migrations from the requested API version up to the latest API version are applied to it. Finally, Cadwyn converts the request to the requested schema from HEAD version (the schema that was used to generate the versioned schema from the requested API version).</p>
 <p>So Cadwyn migrates all requests from all versions to HEAD version to ensure that your business logic operates on a single version.</p>
-<p>HEAD is very similar to your latest version but for a few key differences:</p>
+<p>HEAD is very similar to your latest version, with a few differences:</p>
 <ul>
 <li>Latest is user-facing while HEAD is only used internally by you and Cadwyn</li>
 <li>Latest is generated while HEAD is maintained by you manually</li>
@@ -2347,24 +2399,24 @@
 <span class="p">)</span>
 </code></pre></div>
 <h3 id="versionchangedescription">VersionChange.description<a class="headerlink" href="#versionchangedescription" title="Permanent link">&para;</a></h3>
-<p>Write the description of your version change as its class docstring. Cadwyn uses this docstring as the <strong>name</strong> and the <strong>summary</strong> of the version change for your clients.</p>
+<p>Write the description of your version change as its class docstring. Cadwyn uses this docstring as the <code>description</code> of the version change.</p>
 <p>The description should clearly communicate to your clients <strong>what happened</strong> and <strong>why</strong>. Make it grammatically correct, detailed, specific, and written for humans. Note that you do not have to use a strict machine-readable format: it is a piece of documentation, not a set of instructions. As a reference, consider the following <a href="https://stripe.com/blog/api-versioning">version change description from Stripe</a>:</p>
 <div class="highlight"><pre><span></span><code>Event objects (and webhooks) will now render a <span class="sb">`request`</span> subobject that contains a request Id and idempotency key instead of a string request Id.
 </code></pre></div>
-<p>It is concise, descriptive, and human-readable — qualities of effective technical documentation. Now compare it with a less helpful description:</p>
+<p>It is concise, descriptive, and human-readable, as technical documentation should be. Now compare it with a less helpful description:</p>
 <div class="highlight"><pre><span></span><code>Migration from the first version (2022-11-16) to 2023-09-01 version.
 Changes:
 <span class="k">*</span><span class="w"> </span>Changed schema for <span class="sb">`POST /v1/tax_ids`</span> endpoint
 </code></pre></div>
 <ul>
-<li>Its first line, <code>Migration from the first version (2022-11-16) to 2023-09-01 version.</code>, duplicates the already-known information. Your developers can determine which version <code>VersionChange</code> migrates to and from by its location in <a href="#versionbundle">VersionBundle</a> and most likely by its file name. So it is redundant information</li>
-<li>Its second line, <code>Changes:</code>, does not provide useful information either because a description of a <code>VersionChange</code> cannot describe anything but changes. So again, it is redundant information</li>
+<li>Its first line, <code>Migration from the first version (2022-11-16) to 2023-09-01 version.</code>, duplicates the already-known information. Your developers can determine which version <code>VersionChange</code> migrates to and from by its location in <a href="#versionbundle">VersionBundle</a> and most likely by its file name</li>
+<li>Its second line, <code>Changes:</code>, does not provide useful information either because a description of a <code>VersionChange</code> cannot describe anything but changes</li>
 <li>Its third line, <code>Changed schema for 'POST /v1/tax_ids' endpoint</code>, provides both too much and too little information. It states that a schema was changed but it does not specify what was changed. The goal is to make it easy for your clients to migrate from one version to the next. A more useful description would mention the OpenAPI model name that was changed, the fields that were modified, and the reason for those changes</li>
 </ul>
 <h3 id="versionchangeinstructions_to_migrate_to_previous_version">VersionChange.instructions_to_migrate_to_previous_version<a class="headerlink" href="#versionchangeinstructions_to_migrate_to_previous_version" title="Permanent link">&para;</a></h3>
-<p>In Cadwyn, you use the latest version. This attribute allows you to describe how your schemas and endpoints looked in previous versions. Cadwyn uses this information to determine how to generate the schemas and routes to recreate the previous schemas and endpoints for your clients. So you only need to maintain your head (latest) schemas and your migrations while Cadwyn handles the rest. In fact, you put minimal effort into <strong>maintaining</strong> your migrations because they are effectively immutable records of the breaking changes that happened in the past. Once written, they do not need to be modified.</p>
-<p>This approach of <em>maintaining the present and describing the past</em> may seem counterintuitive at first. The key is to adopt the correct mindset. After one or two attempts at versioning you will see how much sense this approach makes.</p>
-<p>Suppose you need to know what your code looked like two weeks ago. You would use <code>git checkout</code> or <code>git reset</code> to jump to an older commit because Git stores the latest version of your code (referred to as HEAD) and the diffs between it and each previous version as a chain of changes. Cadwyn works the same way: Cadwyn stores only the latest version and regenerates previous versions on demand using diffs.</p>
+<p>In Cadwyn, you use the HEAD version. This attribute allows you to describe how your schemas and endpoints looked in previous versions. Cadwyn uses this information to determine how to generate the schemas and routes to recreate the previous schemas and endpoints for your clients. So you only need to maintain your HEAD schemas and your migrations while Cadwyn handles the rest. In fact, you put minimal effort into <strong>maintaining</strong> your migrations because they are effectively immutable records of the breaking changes that happened in the past. Once written, they do not need to be modified.</p>
+<p>This approach of <em>maintaining the present and describing the past</em> may seem counterintuitive at first, but after one or two attempts at versioning you will see how much sense it makes.</p>
+<p>Suppose you need to know what your code looked like two weeks ago. You would use <code>git checkout</code> or <code>git reset</code> to jump to an older commit because Git stores the latest version of your code (referred to as HEAD) and the diffs between it and each previous version as a chain of changes. Cadwyn works the same way: Cadwyn stores only the HEAD version and regenerates previous versions on demand using diffs.</p>
 <details>
   <summary>Note for curious readers</summary>
 
@@ -2372,7 +2424,7 @@ Changes:
 </details>
 
 <h3 id="data-migrations">Data migrations<a class="headerlink" href="#data-migrations" title="Permanent link">&para;</a></h3>
-<p>Consider a scenario where you rename the <code>creation_date</code> field to <code>created_at</code>. You have updated your schemas — that's great! However, clients using previous versions of the API will continue to send requests containing <code>creation_date</code> instead of <code>created_at</code>. How do you handle this? Well, in Cadwyn your business logic never receives requests from the previous versions. Instead, it receives only the requests of the latest version. So whenever you define a version change that renames a field, you also need to specify how to convert the request body from the previous version to the new one. For example:</p>
+<p>Consider a scenario where you rename the <code>creation_date</code> field to <code>created_at</code>. You have updated your schemas, but clients using previous versions of the API will continue to send requests containing <code>creation_date</code> instead of <code>created_at</code>. How do you handle this? Well, in Cadwyn your business logic never receives requests from the previous versions. Instead, it receives only the requests of the HEAD version. So whenever you define a version change that renames a field, you also need to specify how to convert the request body from the previous version to the new one. For example:</p>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">cadwyn</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
     <span class="n">RequestInfo</span><span class="p">,</span>
     <span class="n">VersionChange</span><span class="p">,</span>
@@ -2389,18 +2441,22 @@ Changes:
 
     <span class="n">instructions_to_migrate_to_previous_version</span> <span class="o">=</span> <span class="p">(</span>
         <span class="n">schema</span><span class="p">(</span><span class="n">InvoiceCreateRequest</span><span class="p">)</span>
-        <span class="o">.</span><span class="n">field</span><span class="p">(</span><span class="s2">&quot;creation_date&quot;</span><span class="p">)</span>
-        <span class="o">.</span><span class="n">had</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">&quot;created_at&quot;</span><span class="p">),</span>
+        <span class="o">.</span><span class="n">field</span><span class="p">(</span><span class="s2">&quot;created_at&quot;</span><span class="p">)</span>
+        <span class="o">.</span><span class="n">had</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">&quot;creation_date&quot;</span><span class="p">),</span>
     <span class="p">)</span>
 
     <span class="nd">@convert_request_to_next_version_for</span><span class="p">(</span><span class="n">InvoiceCreateRequest</span><span class="p">)</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">rename_creation_date_to_created_at</span><span class="p">(</span><span class="n">request</span><span class="p">:</span> <span class="n">RequestInfo</span><span class="p">):</span>
         <span class="n">request</span><span class="o">.</span><span class="n">body</span><span class="p">[</span><span class="s2">&quot;created_at&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">request</span><span class="o">.</span><span class="n">body</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s2">&quot;creation_date&quot;</span><span class="p">)</span>
 </code></pre></div>
-<p>Did you notice how the schema for <code>InvoiceCreateRequest</code> is specified in the migration above? This instructs Cadwyn to apply it to all routes that use this schema as their request body.</p>
-<p>At this point, you have described not only how the schemas have changed, but also how to migrate a request from the previous version to the new one. When Cadwyn receives a request targeting a specific API version, it first validates the request against the schema for that version. Then Cadwyn applies each request migration in sequence up to the latest version. As a result, your business logic always receives the latest version of the request, while from your clients’ perspective, multiple API versions are available. Cadwyn allows you to support versioned APIs without adding complexity to your business logic.</p>
-<p>A request migration can also remove a body that is not a form: if it sets <code>request.body = None</code>, the latest version gets the request without a body, so the defaults of its body params apply. If no migration assigns <code>request.body</code>, an omitted body stays omitted, and on FastAPI 0.151.0 and newer, a JSON <code>null</code> body stays <code>null</code>.</p>
-<p>But wait... What happens to the <code>Invoice</code> responses? Your business logic now returns <code>created_at</code>, which means clients using previous API versions will be affected. Cadwyn solves this as well by allowing you to define response migrations. Requests are migrated forward in versions while responses are migrated backward in versions. In other words, your business logic returns a response of the latest version and Cadwyn will use your response migrations to migrate the response back to the version of your client's request:</p>
+<p>The migration above names the <code>InvoiceCreateRequest</code> schema, so Cadwyn applies it to all routes that use this schema as their request body.</p>
+<p>At this point, you have described not only how the schemas have changed, but also how to migrate a request from the previous version to the new one. When Cadwyn receives a request targeting a specific API version, it first validates the request against the schema for that version. Then Cadwyn applies each request migration in sequence up to the latest version. As a result, your business logic always receives the HEAD version of the request, while from your clients’ perspective, multiple API versions are available.</p>
+<p>If the body is a list or a dict of schemas, such as <code>list[InvoiceCreateRequest]</code>, or a tuple or a set of them, <code>request.body</code> holds the instances of the schemas of the client's version instead of dicts. A migration can change their attributes or replace them with dicts. After the migrations, Cadwyn passes the fields that are set and the extra keys of the instances in lists and dicts to the HEAD version, so it gets what the client has sent, as long as Cadwyn can be sure that it's right (see the <a href="../../theory/design_decisions/#known-limitations">known limitations</a>).</p>
+<p>Computed fields are left out of model request bodies, including nested models: migrations that need their values must compute them, and endpoints should not expect them in <code>model_extra</code>. Models that override <code>model_dump()</code> keep their previous dumping behavior (see <a href="../../theory/design_decisions/#known-limitations">known limitations</a>).</p>
+<p>Cadwyn follows FastAPI's <code>strict_content_type</code> setting when reading bodies. Send <code>Content-Type: application/json</code> for JSON; without it, migrations may receive raw bytes rather than a dict. To accept JSON without that header, set <code>strict_content_type=False</code> on the app, router, or route.</p>
+<p>If Cadwyn restores validation aliases before validating the HEAD request, it solves the HEAD dependencies once and reports that restored body's errors in <code>CadwynHeadRequestValidationError</code>. A field with a default supplied only by a custom core schema no longer falls back to that default for a rejected value: remove the value in a request migration if that fallback is intended.</p>
+<p>A request migration can also remove a body that is not a form: if it sets <code>request.body = None</code>, the HEAD version gets the request without a body, so the defaults of its body params apply. If no migration assigns <code>request.body</code>, an omitted body stays omitted, and on FastAPI 0.151.0 and newer, a JSON <code>null</code> body stays <code>null</code>.</p>
+<p>The <code>Invoice</code> responses need the same treatment: your business logic now returns <code>created_at</code>, which affects clients using previous API versions. Cadwyn handles this with response migrations. Requests are migrated forward in versions while responses are migrated backward in versions. In other words, your business logic returns a response of the HEAD version and Cadwyn will use your response migrations to migrate the response back to the version of your client's request:</p>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">cadwyn</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
     <span class="n">RequestInfo</span><span class="p">,</span>
     <span class="n">ResponseInfo</span><span class="p">,</span>
@@ -2422,7 +2478,7 @@ Changes:
 <span class="sd">    &quot;&quot;&quot;</span>
 
     <span class="n">instructions_to_migrate_to_previous_version</span> <span class="o">=</span> <span class="p">(</span>
-        <span class="n">schema</span><span class="p">(</span><span class="n">BaseInvoice</span><span class="p">)</span><span class="o">.</span><span class="n">field</span><span class="p">(</span><span class="s2">&quot;creation_date&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">had</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">&quot;created_at&quot;</span><span class="p">),</span>
+        <span class="n">schema</span><span class="p">(</span><span class="n">BaseInvoice</span><span class="p">)</span><span class="o">.</span><span class="n">field</span><span class="p">(</span><span class="s2">&quot;created_at&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">had</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">&quot;creation_date&quot;</span><span class="p">),</span>
     <span class="p">)</span>
 
     <span class="nd">@convert_request_to_next_version_for</span><span class="p">(</span><span class="n">InvoiceCreateRequest</span><span class="p">)</span>
@@ -2433,15 +2489,27 @@ Changes:
     <span class="k">def</span><span class="w"> </span><span class="nf">rename_created_at_to_creation_date</span><span class="p">(</span><span class="n">response</span><span class="p">:</span> <span class="n">ResponseInfo</span><span class="p">):</span>
         <span class="n">response</span><span class="o">.</span><span class="n">body</span><span class="p">[</span><span class="s2">&quot;creation_date&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">response</span><span class="o">.</span><span class="n">body</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s2">&quot;created_at&quot;</span><span class="p">)</span>
 </code></pre></div>
-<p>Did you notice how the schema for <code>InvoiceResource</code> is specified in the migration above? This instructs Cadwyn to apply it to all routes with this schema as their <code>response_model</code>. Also notice that <code>BaseInvoice</code> is now used in the instructions. Here, <code>BaseInvoice</code> is the parent of both <code>InvoiceCreateRequest</code> and <code>InvoiceResource</code>, so renaming it in the instructions will rename the field in those schemas as well. You can, however, apply the instructions to both individual schemas instead of their parent if you prefer.</p>
+<p>The migration above names the <code>InvoiceResource</code> schema, so Cadwyn applies it to all routes with this schema as their <code>response_model</code>. The instructions now use <code>BaseInvoice</code>. Here, <code>BaseInvoice</code> is the parent of both <code>InvoiceCreateRequest</code> and <code>InvoiceResource</code>, so renaming it in the instructions will rename the field in those schemas as well. Rename an inherited field in the parent like this. Renaming it only in a child schema fails at startup, because the child would still inherit the old field from its parent. If a child schema changed the field in a newer version or declares it again, rename it in that child and in the parent in the same version. Otherwise, Cadwyn fails at startup too, because the child would keep the old field next to the renamed one.</p>
 <div class="admonition note">
 <p class="admonition-title">Migrations only run for the schema you name</p>
-<p>Instructions such as <code>schema(InvoiceResource).field(...).had(...)</code> change the schema everywhere it is used, including inside other schemas and generics. Request and response migrations are different: a schema-based migration only runs when its schema is the request body or the <code>response_model</code> of the route itself. It does not run for that schema nested in another one, e.g. in a field of another schema or inside a generic such as <code>Page[InvoiceResource]</code>, so write the migration for the outer schema instead. This is a deliberate choice: each migration runs exactly where you declared it and never twice for the same data.</p>
+<p>Instructions such as <code>schema(InvoiceResource).field(...).had(...)</code> change the schema everywhere it is used, including inside other schemas and generics. Request and response migrations are different: a migration by schema only runs when its schema is the request body or the <code>response_model</code> of the route itself. It does not run for that schema nested in another one, e.g. in a field of another schema or inside a generic such as <code>Page[InvoiceResource]</code>, so write the migration for the outer schema instead. This is a deliberate choice: each migration runs exactly where you declared it and never twice for the same data.</p>
 </div>
-<p>When a request comes in, Cadwyn migrates it to the latest version using the request migration. You then handle your business logic, return the latest response, and Cadwyn migrates it back to the requested API version. Does your business logic or database know that you have two versions? No, not at all. It is zero-cost. Consider the benefits of supporting not just two, but two hundred versions.</p>
+<div class="admonition note">
+<p class="admonition-title">Unions of schemas</p>
+<p>If the request body or the <code>response_model</code> is a union that has the schema as a member, e.g. <code>Union[InvoiceResource, RefundResource]</code> or <code>Optional[InvoiceResource]</code>, the migration runs only for the requests and responses that are that member. For requests, that's the member that the body of the client's version validates into. For responses, it's the member whose model the endpoint returns an object of, so an object of a subclass of the schema, such as an <a href="#internal-representations">internal representation</a>, counts as the schema, and <code>None</code> is no member. A migration declared for the union itself (<code>convert_response_to_previous_version_for(Union[InvoiceResource, RefundResource])</code>) replaces the migrations of its members in the same version change. <code>Annotated</code> and named type aliases (<code>TypeAliasType("Resource", Union[InvoiceResource, RefundResource])</code>) mean the same as their value.</p>
+<p>If Cadwyn can't tell which member a request or a response is, it fails with a <code>CadwynError</code> instead of guessing, but only if a migration of a member would run:</p>
+<ul>
+<li>The endpoint returns something else than an object of a member's model or <code>None</code>, e.g. a dict or a database object. Cadwyn could only find out which member it becomes by validating it, which would run its validators twice, because FastAPI validates it again with the models of the client's version after the migrations. Return an object of the member's model, or migrate the endpoint by its path.</li>
+<li>The endpoint returns a <code>Response</code> object, such as a <code>JSONResponse</code>, which FastAPI doesn't validate. Return an object of the member's model instead (e.g. <code>InvoiceResource(...)</code>, not the dict that you put in the <code>JSONResponse</code>), or migrate the endpoint by its path.</li>
+<li>The response or the body is an object of several members that don't inherit from each other (e.g. <code>class Both(InvoiceResource, RefundResource)</code>). Use an object of only one of them, or migrate the endpoint by its path.</li>
+<li>The request body param has an alias (<code>Body(alias=...)</code>), so the endpoint doesn't get the body under the name that Cadwyn looks it up by. Remove the alias, or migrate the endpoint by its path.</li>
+</ul>
+<p>A migration of a member with <code>migrate_http_errors=True</code> fails at startup with a <code>RouterGenerationError</code> if a union route exists in a version that it migrates, because an error isn't any member of the union. Migrate the errors of the endpoint by its path instead.</p>
+</div>
+<p>When a request comes in, Cadwyn migrates it to the HEAD version using the request migration. You then handle your business logic, return the HEAD response, and Cadwyn migrates it back to the requested API version. Your business logic and database don't know that there are two versions, so the second version costs them nothing, and neither would two hundred.</p>
 <p><img alt="The diagram showing how it works" src="../../img/simplified_migration_model.png" /></p>
-<p>Did you <strong>notice</strong> how the <strong>latest</strong> versions of the schemas are used in the migration above? Such pattern can be found everywhere in Cadwyn. The latest version of your schemas is used to describe what happened to all other versions because other versions might not exist when you are defining migrations for them.</p>
-<h4 id="path-based-migration-specification">Path-based migration specification<a class="headerlink" href="#path-based-migration-specification" title="Permanent link">&para;</a></h4>
+<p>The migration above uses the <strong>HEAD</strong> versions of the schemas, as Cadwyn does everywhere. The HEAD version of your schemas is used to describe what happened to all other versions because other versions might not exist when you are defining migrations for them.</p>
+<h4 id="path-based-migration-specification">Migrations by path<a class="headerlink" href="#path-based-migration-specification" title="Permanent link">&para;</a></h4>
 <p>Often you need to migrate based on the endpoint path rather than the request body or response model. This happens when, for example, an endpoint does not have a request body, or its response model is used in other places that you do not want to migrate. Consider the example <a href="#data-migrations">above</a>, but use paths instead of schemas:</p>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">cadwyn</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
     <span class="n">RequestInfo</span><span class="p">,</span>
@@ -2460,7 +2528,7 @@ Changes:
 <span class="sd">    &quot;&quot;&quot;</span>
 
     <span class="n">instructions_to_migrate_to_previous_version</span> <span class="o">=</span> <span class="p">(</span>
-        <span class="n">schema</span><span class="p">(</span><span class="n">BaseInvoice</span><span class="p">)</span><span class="o">.</span><span class="n">field</span><span class="p">(</span><span class="s2">&quot;creation_date&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">had</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">&quot;created_at&quot;</span><span class="p">),</span>
+        <span class="n">schema</span><span class="p">(</span><span class="n">BaseInvoice</span><span class="p">)</span><span class="o">.</span><span class="n">field</span><span class="p">(</span><span class="s2">&quot;created_at&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">had</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">&quot;creation_date&quot;</span><span class="p">),</span>
     <span class="p">)</span>
 
     <span class="nd">@convert_request_to_next_version_for</span><span class="p">(</span><span class="s2">&quot;/v1/invoices&quot;</span><span class="p">,</span> <span class="p">[</span><span class="s2">&quot;POST&quot;</span><span class="p">])</span>
@@ -2473,7 +2541,7 @@ Changes:
 </code></pre></div>
 <p>That said, schemas are highly recommended, since it is much easier to introduce inconsistencies when using paths. For example, if you have ten endpoints sharing the same response body schema, you might forget to add migrations for three of them because you are using paths instead of schemas.</p>
 <h4 id="migration-of-http-errors">Migration of HTTP errors<a class="headerlink" href="#migration-of-http-errors" title="Permanent link">&para;</a></h4>
-<p>Often you need to raise <code>fastapi.HTTPException</code> in your code to signal an error to your users. However, changing the status code of an error would be a breaking change because your error status codes - and sometimes even the response bodies - are part of your API contract.</p>
+<p>Often you need to raise <code>fastapi.HTTPException</code> in your code to signal an error to your users. However, changing the status code of an error would be a breaking change because your error status codes (and sometimes even the response bodies) are part of your API contract.</p>
 <p>By default, Cadwyn's response migrations do not handle errors, but you can enable error handling with the <code>migrate_http_errors</code> keyword argument:</p>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">cadwyn</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
     <span class="n">ResponseInfo</span><span class="p">,</span>
@@ -2492,9 +2560,9 @@ Changes:
     <span class="nd">@convert_response_to_previous_version_for</span><span class="p">(</span>
         <span class="s2">&quot;/v1/invoices&quot;</span><span class="p">,</span> <span class="p">[</span><span class="s2">&quot;GET&quot;</span><span class="p">],</span> <span class="n">migrate_http_errors</span><span class="o">=</span><span class="kc">True</span>
     <span class="p">)</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">replace_400_with_404</span><span class="p">(</span><span class="n">response</span><span class="p">:</span> <span class="n">ResponseInfo</span><span class="p">):</span>
-        <span class="k">if</span> <span class="n">response</span><span class="o">.</span><span class="n">status_code</span> <span class="o">==</span> <span class="mi">400</span><span class="p">:</span>
-            <span class="n">response</span><span class="o">.</span><span class="n">status_code</span> <span class="o">=</span> <span class="mi">404</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">replace_404_with_400</span><span class="p">(</span><span class="n">response</span><span class="p">:</span> <span class="n">ResponseInfo</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">response</span><span class="o">.</span><span class="n">status_code</span> <span class="o">==</span> <span class="mi">404</span><span class="p">:</span>
+            <span class="n">response</span><span class="o">.</span><span class="n">status_code</span> <span class="o">=</span> <span class="mi">400</span>
 </code></pre></div>
 <h4 id="migration-of-non-body-attributes">Migration of non-body attributes<a class="headerlink" href="#migration-of-non-body-attributes" title="Permanent link">&para;</a></h4>
 <p>Cadwyn can migrate more than just request bodies.</p>
@@ -2506,7 +2574,8 @@ Changes:
 <li><code>query_params: dict[str, str]</code></li>
 <li><code>form: list[tuple[str, UploadFile | str]] | None</code> for requests to endpoints that declare their form fields as separate <code>Form()</code> or <code>File()</code> parameters. Otherwise it is <code>None</code>. For example, an endpoint that takes a single model through <code>Form()</code> gets the model's fields as a dict in <code>body</code> instead</li>
 </ul>
-<p>If a migration reads an uploaded file from <code>form</code>, it must <code>seek</code> the file back to where the latest version should start reading it, usually <code>upload.file.seek(0)</code>. Otherwise, the latest version gets the file as the migration left it, e.g. empty.</p>
+<p>If a migration reads an uploaded file from <code>form</code>, it must <code>seek</code> the file back to where the HEAD version should start reading it, usually <code>upload.file.seek(0)</code>. Otherwise, the HEAD version gets the file as the migration left it, e.g. empty.</p>
+<p>Uploads stay open for background tasks, including the uploads that migrations add and later replace or remove. Cadwyn closes all of them after the response and its background tasks, even if the client disconnects. See <a href="../../theory/design_decisions/#known-limitations">known limitations</a> for closes that never finish.</p>
 <p><code>ResponseInfo</code> has the following interfaces to migrate responses:</p>
 <ul>
 <li><code>body: Any</code></li>
@@ -2516,7 +2585,7 @@ Changes:
 <li><a href="https://starlette.dev/responses/#delete-cookie">delete_cookie</a></li>
 </ul>
 <h4 id="internal-representations">Internal representations<a class="headerlink" href="#internal-representations" title="Permanent link">&para;</a></h4>
-<p>So far, only simple cases have been considered. But what happens if you cannot migrate your data that easily? This can happen if your earlier versions stored <strong>more data</strong> than your newer versions. Or if they supported more data formats.</p>
+<p>Sometimes you cannot migrate your data that easily, for example if your earlier versions stored <strong>more data</strong> than your newer versions or supported more data formats.</p>
 <p>Suppose the <code>User</code> schema previously had a list of addresses, but now you want to make a breaking change and replace <code>addresses</code> with a single <code>address</code>. A naive migration would take the first address from the list in each request and convert that address into a list in each response as follows:</p>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">cadwyn</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
     <span class="n">RequestInfo</span><span class="p">,</span>
@@ -2551,13 +2620,18 @@ Changes:
     <span class="k">def</span><span class="w"> </span><span class="nf">turn_address_into_a_list</span><span class="p">(</span><span class="n">response</span><span class="p">:</span> <span class="n">ResponseInfo</span><span class="p">):</span>
         <span class="n">response</span><span class="o">.</span><span class="n">body</span><span class="p">[</span><span class="s2">&quot;addresses&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span><span class="n">response</span><span class="o">.</span><span class="n">body</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s2">&quot;address&quot;</span><span class="p">)]</span>
 </code></pre></div>
-<p>But this will not work. If the user of the previous version requests to save three addresses, only one will actually be saved. Existing data is also going to be affected: if old users had multiple addresses, only one of them will be returned. This is important: a breaking change has been introduced.</p>
-<p>In order to solve this issue, Cadwyn uses a concept of <strong>internal representations</strong>. An internal representation of your data is like a database entry for your data — it consists of its <strong>latest</strong> version plus all the fields that are incompatible with the latest API version. If the discussion were about classes, then internal representation would be a child of your latest schemas - it has all the same data and a little more, expanding its functionality. Your internal representation of user object can contain much more data than your latest schemas.</p>
+<p>But this will not work. If the user of the previous version requests to save three addresses, only one will actually be saved. Existing data is also going to be affected: if old users had multiple addresses, only one of them will be returned. So this migration introduces a breaking change.</p>
+<p>In order to solve this issue, Cadwyn uses a concept of <strong>internal representations</strong>. An internal representation of your data is like a database entry for your data: it consists of its <strong>latest</strong> version plus all the fields that are incompatible with the latest API version. In terms of classes, the internal representation would be a child of your latest schemas: it has all the same data and a little more. Your internal representation of user object can contain much more data than your latest schemas.</p>
 <p>So all your requests get migrated to HEAD, which is the internal representation of latest, rather than the latest itself. Its data is very similar to that of latest. The same applies to your responses: instead of responding with and migrating from the latest version of your data, you use its <strong>internal representation</strong> which is pretty similar to the actual latest schemas.</p>
 <p>For responses, returning the internal representation is simple: return your database model or a dictionary with everything you need for all your versions. In the user address example, it is recommended to continue storing the list of addresses in the database and include a single address in a response. The latest schemas will strip it while previous schemas will be able to use it.</p>
 <div class="highlight"><pre><span></span><code><span class="c1"># in your business logic</span>
-
-<span class="k">return</span> <span class="p">{</span><span class="s2">&quot;address&quot;</span><span class="p">:</span> <span class="n">user</span><span class="o">.</span><span class="n">addresses</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="k">if</span> <span class="n">user</span><span class="o">.</span><span class="n">addresses</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span> <span class="o">**</span><span class="n">user</span><span class="p">}</span>
+<span class="nd">@router</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;/users/</span><span class="si">{user_id}</span><span class="s2">&quot;</span><span class="p">,</span> <span class="n">response_model</span><span class="o">=</span><span class="n">User</span><span class="p">)</span>
+<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">get_user</span><span class="p">(</span><span class="n">user_id</span><span class="p">:</span> <span class="nb">int</span><span class="p">):</span>
+    <span class="n">user</span> <span class="o">=</span> <span class="n">database</span><span class="p">[</span><span class="n">user_id</span><span class="p">]</span>
+    <span class="k">return</span> <span class="p">{</span>
+        <span class="s2">&quot;address&quot;</span><span class="p">:</span> <span class="n">user</span><span class="o">.</span><span class="n">addresses</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="k">if</span> <span class="n">user</span><span class="o">.</span><span class="n">addresses</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="o">**</span><span class="n">user</span><span class="o">.</span><span class="n">model_dump</span><span class="p">(),</span>
+    <span class="p">}</span>
 </code></pre></div>
 <p>So now your migration will look like the following:</p>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">cadwyn</span><span class="w"> </span><span class="kn">import</span> <span class="n">VersionChange</span><span class="p">,</span> <span class="n">schema</span>
@@ -2574,17 +2648,39 @@ Changes:
         <span class="n">schema</span><span class="p">(</span><span class="n">User</span><span class="p">)</span><span class="o">.</span><span class="n">field</span><span class="p">(</span><span class="s2">&quot;addresses&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">existed_as</span><span class="p">(</span><span class="nb">type</span><span class="o">=</span><span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]),</span>
     <span class="p">)</span>
 </code></pre></div>
-<p>Yes, you no longer need any of the migrations because responses are handled automatically. See the how-to section for an example of how to achieve the same result with requests.</p>
-<h4 id="manual-body-migrations">Manual body migrations<a class="headerlink" href="#manual-body-migrations" title="Permanent link">&para;</a></h4>
-<p>Often you will need to migrate your data outside of routing, manually. For example, you might need to send a versioned response to your client via a webhook or inside a worker/cronjob. In these cases, use <code>cadwyn.schema_generation.migrate_response_body()</code>:</p>
-<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">cadwyn.schema_generation</span><span class="w"> </span><span class="kn">import</span> <span class="n">migrate_response_body</span>
+<p>You no longer need any of the migrations because responses are handled automatically. See the how-to section for an example of how to achieve the same result with requests.</p>
+<h4 id="migrations-outside-of-routes">Migrations outside of routes<a class="headerlink" href="#migrations-outside-of-routes" title="Permanent link">&para;</a></h4>
+<p>Sometimes you need to migrate data outside of routes, e.g. to send a webhook or a message from a worker in a client's version, to read a message that a client of an older version has put into a queue, or to version an API that isn't built with FastAPI. Use <code>migrate_response()</code> and <code>migrate_request()</code> for that. They run the same migrations by schema as routes, so the same version changes give the same data either way. Migrations by path don't run, since there is no route.</p>
+<p><code>migrate_response()</code> does what a route does with what your endpoint returns:</p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">cadwyn</span><span class="w"> </span><span class="kn">import</span> <span class="n">migrate_response</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">users</span><span class="w"> </span><span class="kn">import</span> <span class="n">UserResource</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">versions</span><span class="w"> </span><span class="kn">import</span> <span class="n">versions</span>
 
-<span class="n">body_from_2000_01_01</span> <span class="o">=</span> <span class="n">migrate_response_body</span><span class="p">(</span>
-    <span class="n">UserResource</span><span class="p">,</span> <span class="n">latest_body</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;name&quot;</span><span class="p">:</span> <span class="s2">&quot;John&quot;</span><span class="p">},</span> <span class="n">version</span><span class="o">=</span><span class="s2">&quot;2000-01-01&quot;</span>
+<span class="n">response_from_2000_01_01</span> <span class="o">=</span> <span class="n">migrate_response</span><span class="p">(</span>
+    <span class="n">versions</span><span class="p">,</span> <span class="n">UserResource</span><span class="p">,</span> <span class="n">body</span><span class="o">=</span><span class="n">UserResource</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">&quot;John&quot;</span><span class="p">),</span> <span class="n">version</span><span class="o">=</span><span class="s2">&quot;2000-01-01&quot;</span>
 <span class="p">)</span>
 </code></pre></div>
-<p>The returned <code>body_from_2000_01_01</code> is your data passed through all converters (as it would be when returned from your route) and wrapped in <code>data.v2000_01_01.UserResource</code>. Because the data is wrapped, you can include Pydantic’s defaults.</p>
+<p>It turns the models in <code>body</code> into data with all of their fields, as routes with the default <code>response_model_exclude_*</code> settings do (dump them yourself to exclude some), passes it through the migrations by schema of <code>UserResource</code> from HEAD down to <code>2000-01-01</code>, and validates the result with the <code>2000-01-01</code> version of <code>UserResource</code>. It returns a <code>MigratedResponse</code> with that <code>body</code>, the <code>status_code</code>, which is 200 unless you pass another one, and the <code>headers</code>, which include the cookies that the migrations set. If a migration turns the response into an error (a status code of 300 or more), <code>body</code> is the error body as the migrations have left it, because it's not a <code>UserResource</code> anymore, and the older migrations that don't set <code>migrate_http_errors=True</code> don't run, as in routes. A route returns a 500 in that case instead, because FastAPI validates the error body as the response model. <code>body</code> takes objects of the HEAD models, or, with <code>from_version</code>, of that version's models: objects of other versions' models in the body raise a <code>CadwynError</code> instead of getting too many or too few migrations, also inside dicts, lists, tuples, sets, and other model objects. The bodies of errors can have any models.</p>
+<p>Like route responses, <code>migrate_response()</code> restores validation aliases only when missing keys would certainly fail validation, such as required fields or forbidden extras. In other cases, make migrations set validation keys explicitly, e.g. <code>v</code> for <code>Field(alias="x", validation_alias="v")</code>. Restored bodies are validated once and report their own errors; aliased fields whose defaults come only from custom core schemas keep supplied values or reject invalid ones instead of silently using defaults. To request the default, delete the value in a response migration, or from <code>body</code> before calling <code>migrate_response()</code>.</p>
+<p><code>migrate_request()</code> does what a route does with a request before it calls your endpoint:</p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">cadwyn</span><span class="w"> </span><span class="kn">import</span> <span class="n">migrate_request</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">users</span><span class="w"> </span><span class="kn">import</span> <span class="n">UserCreateRequest</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">versions</span><span class="w"> </span><span class="kn">import</span> <span class="n">versions</span>
+
+<span class="n">request_from_2000_01_01</span> <span class="o">=</span> <span class="n">migrate_request</span><span class="p">(</span>
+    <span class="n">versions</span><span class="p">,</span>
+    <span class="n">UserCreateRequest</span><span class="p">,</span>
+    <span class="n">body</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;full_name&quot;</span><span class="p">:</span> <span class="s2">&quot;John&quot;</span><span class="p">},</span>
+    <span class="n">version</span><span class="o">=</span><span class="s2">&quot;2000-01-01&quot;</span><span class="p">,</span>
+    <span class="n">headers</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;x-request-id&quot;</span><span class="p">:</span> <span class="s2">&quot;42&quot;</span><span class="p">},</span>
+<span class="p">)</span>
+</code></pre></div>
+<p>It validates the body with the <code>2000-01-01</code> version of <code>UserCreateRequest</code>, passes the data that the client has set through the migrations by schema of <code>UserCreateRequest</code> up to HEAD, and returns a <code>MigratedRequest</code> with the HEAD <code>UserCreateRequest</code> that your business logic expects as its <code>body</code>, and the migrated <code>headers</code>, <code>cookies</code>, and <code>query_params</code>. Pass it the data that the client has sent, as a route gets it, or objects of that version's models: objects of other versions' models in the body, e.g. HEAD objects, raise a <code>CadwynError</code>, also inside dicts, lists, tuples, sets, and other model objects, because the migrations would migrate their data again. If the body doesn't fit its version, you get Pydantic's <code>ValidationError</code>. If the migrated body doesn't fit HEAD, or <code>to_version</code>'s model if you pass it (see below), or a migration sets it to <code>None</code>, which omits the body, you get <code>CadwynHeadRequestValidationError</code>, which means that your migrations are wrong. It's a <code>CadwynError</code>, not a <code>ValueError</code> like Pydantic's <code>ValidationError</code>. <code>request.form</code> is always <code>None</code>.</p>
+<p>To migrate between two older versions, pass <code>to_version</code> to <code>migrate_request()</code>, or <code>from_version</code> to <code>migrate_response()</code>, e.g. to send a message to a service that is pinned to an older version than yours. <code>migrate_request(..., version="2000-01-01", to_version="2001-01-01")</code> runs the request migrations from <code>2000-01-01</code> up to <code>2001-01-01</code> and returns the <code>2001-01-01</code> version of the model, and <code>migrate_response(..., version="2000-01-01", from_version="2001-01-01")</code> runs the response migrations from <code>2001-01-01</code> down to <code>2000-01-01</code>. Migrating in the other direction raises a <code>CadwynError</code>, because requests only have migrations up and responses only have migrations down.</p>
+<p>Both functions run the migrations in the version that a route would run them in, the client's: <code>api_version_var</code> is set to <code>version</code> while they run, so <code>VersionChangeWithSideEffects.is_applied</code> is right in migrations and validators. <code>version</code>, <code>to_version</code>, and <code>from_version</code> take the values of versions, or <code>date</code> objects, which pick the closest older version. Both functions take a model, not a union: passing a member of a union doesn't run the migrations that you declared for the whole union.</p>
+<p>Both give the migrations empty HTTP details for the ones that you don't pass. <code>cookies</code> and <code>query_params</code> are separate from <code>headers</code>, e.g. a <code>Cookie</code> header doesn't fill <code>request.cookies</code>. Headers need Starlette, which FastAPI installs: without it, you can't pass headers, migrations that use headers or the cookies of responses raise a <code>CadwynError</code>, and the <code>headers</code> of the results are <code>None</code>.</p>
+<p>A migration by schema for a model that no route uses, e.g. a message that only these functions migrate, makes a Cadwyn app that uses the same versions fail at startup. Pass <code>check_usage=False</code> to its decorator, as described in <a href="../../how_to/change_openapi_schemas/change_schema_without_endpoint/">how to change a schema that is not used in any endpoint</a>.</p>
+<p><code>migrate_response_body()</code> is the older way to migrate responses outside of routes, and it works as before. Its migrations get <code>latest_body</code> as you pass it, without turning models into data, and a response with the status code 200 whose headers and cookies it throws away, and it returns only the body. So pass it plain data, such as the result of <code>model_dump(by_alias=True)</code>: it passes objects of the HEAD models, also inside dicts and lists, to the migrations and the version's model as they are, so they can fail with a <code>ValidationError</code> or in the migrations that expect data (<a href="https://github.com/zmievsa/cadwyn/issues/651">#651</a>). <code>migrate_response()</code> takes them. See <a href="../../how_to/migrate_data_outside_of_routes/">how to migrate data outside of routes</a> to move to <code>migrate_response()</code>.</p>
 <h4 id="streamingresponse-and-fileresponse-migrations">StreamingResponse and FileResponse migrations<a class="headerlink" href="#streamingresponse-and-fileresponse-migrations" title="Permanent link">&para;</a></h4>
 <p>Migrations for the bodies of <code>fastapi.responses.StreamingResponse</code> and <code>fastapi.responses.FileResponse</code> are not directly supported yet (<a href="https://github.com/zmievsa/cadwyn/issues/125">1</a>, <a href="https://github.com/zmievsa/cadwyn/issues/126">2</a>). However, you can use <code>ResponseInfo._response</code> attribute to get access to the original <code>StreamingResponse</code> or <code>FileResponse</code> and modify it as needed within your migrations.</p>
 <h2 id="pydantic-rootmodel-migration-warning">Pydantic RootModel migration warning<a class="headerlink" href="#pydantic-rootmodel-migration-warning" title="Permanent link">&para;</a></h2>
@@ -2616,16 +2712,19 @@ Changes:
 </code></pre></div>
 <p>or to specify migrations using <a href="#path-based-migration-specification">endpoint path</a> instead of a schema.</p>
 <h2 id="dependency-re-execution-warning">Dependency re-execution warning<a class="headerlink" href="#dependency-re-execution-warning" title="Permanent link">&para;</a></h2>
-<p>Notice that whenever a request reaches Cadwyn, it is first validated against the request's version of the schema, then it is migrated to the latest version, and then validated again to prevent migrations from creating invalid requests.</p>
+<p>Whenever a request reaches Cadwyn, it is first validated against the request's version of the schema, then it is migrated to the HEAD version, and then validated again to prevent migrations from creating invalid requests.</p>
 <p>This means that if you have a dependency that is executed during the request validation, <strong>it will be executed twice</strong>. For example, if you have a dependency that checks whether a user exists in the database, it will be executed twice. This is not an issue if the dependency is idempotent, but it becomes one if it is not.</p>
-<p>To solve this issue, you can use the <code>cadwyn.current_dependency_solver</code> dependency which tells you whether your dependency is called before or after the request is migrated. If you want to run it after Cadwyn has migrated the request to the latest version, ensure that <code>current_dependency_solver</code> is set to <code>"cadwyn"</code>. If you want your dependency to run at the very beginning of handling the request, you should run it when <code>current_dependency_solver</code> is <code>"fastapi"</code>.</p>
-<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">cadwyn</span><span class="w"> </span><span class="kn">import</span> <span class="n">current_dependency_solver</span>
+<p>To solve this issue, you can use the <code>cadwyn.current_dependency_solver</code> dependency which tells you whether your dependency is called before or after the request is migrated. If you want to run it after Cadwyn has migrated the request to the HEAD version, ensure that <code>current_dependency_solver</code> is set to <code>"cadwyn"</code>. If you want your dependency to run at the very beginning of handling the request, you should run it when <code>current_dependency_solver</code> is <code>"fastapi"</code>.</p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Annotated</span><span class="p">,</span> <span class="n">Literal</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">cadwyn</span><span class="w"> </span><span class="kn">import</span> <span class="n">current_dependency_solver</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">fastapi</span><span class="w"> </span><span class="kn">import</span> <span class="n">Depends</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">my_dependency</span><span class="p">(</span>
     <span class="n">dependency_solver</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span>
         <span class="n">Literal</span><span class="p">[</span><span class="s2">&quot;fastapi&quot;</span><span class="p">,</span> <span class="s2">&quot;cadwyn&quot;</span><span class="p">],</span> <span class="n">Depends</span><span class="p">(</span><span class="n">current_dependency_solver</span><span class="p">)</span>
-    <span class="p">]</span>
+    <span class="p">],</span>
 <span class="p">):</span>
     <span class="k">if</span> <span class="n">dependency_solver</span> <span class="o">==</span> <span class="s2">&quot;fastapi&quot;</span><span class="p">:</span>  <span class="c1"># Before migration</span>
         <span class="o">...</span>
@@ -2634,14 +2733,67 @@ Changes:
 </code></pre></div>
 <p>but the majority of your dependencies will not need this as most dependencies should not have side effects or network calls within them.</p>
 <p>Dependencies that read uploaded files or move their position (e.g. to skip a header) need care: both runs see the same files. Do such work in the run that gives your endpoint its arguments, i.e. when <code>current_dependency_solver</code> is <code>"cadwyn"</code>, or <code>"fastapi"</code> for requests that Cadwyn doesn't migrate (requests without an API version). Before the <code>"cadwyn"</code> run, Cadwyn moves the files that FastAPI has read for <code>bytes</code> params back to their start, so a file that a dependency has moved only in the <code>"fastapi"</code> run can be moved back.</p>
+<h3 id="background-tasks-added-by-dependencies">Background tasks added by dependencies<a class="headerlink" href="#background-tasks-added-by-dependencies" title="Permanent link">&para;</a></h3>
+<p>Background tasks that a dependency adds are side effects too. FastAPI runs the tasks that dependencies add in the first run after the response. In the second run, Cadwyn keeps them only if the endpoint itself declares a <code>BackgroundTasks</code> param. Otherwise, it drops them and emits a <code>FutureWarning</code> once per route:</p>
+<ul>
+<li>Cadwyn warns after FastAPI has sent the response and run its background tasks, i.e. when the dropped tasks would have run. Requests that fail, and responses that have their own background tasks (e.g. <code>JSONResponse(..., background=...)</code>), don't warn, because FastAPI wouldn't run the dropped tasks for them either</li>
+<li>Cadwyn decides whether to warn when the endpoint returns. Tasks that a dependency adds only after that, e.g. after the <code>yield</code> of a dependency with <code>scope="function"</code>, are dropped without a warning</li>
+<li>Cadwyn warns in a worker thread, so slow log handlers don't block the event loop. If your warning filters turn the warning into an error, Cadwyn logs it instead. If logging fails too, Cadwyn ignores the error. The response and the other background tasks are never affected</li>
+</ul>
+<p>Cadwyn 10.0 will always run these tasks. To run them now, pass <code>run_background_tasks_of_latest_version_dependencies=True</code> to <code>Cadwyn()</code> or <code>generate_versioned_routers()</code>. Then every task that a dependency adds runs once after the response, in the order it was added, as in FastAPI. As in FastAPI, a response that has its own background tasks runs only them. To give the second run the background tasks that FastAPI runs, Cadwyn adds a <code>BackgroundTasks</code> param to the endpoints that don't declare one. It's named <code>cadwyn_background_tasks_param</code>, with trailing underscores if the endpoint already has a param with that name. You can see it in the signature of the route's endpoint and in <code>route.dependant.background_tasks_param_name</code>, but not in OpenAPI, and the endpoint doesn't get it.</p>
+<p>A dependency that adds a task in both runs then has it run twice, so add the task in only one of the runs. The <code>"fastapi"</code> run happens for every request, including the ones that Cadwyn doesn't migrate:</p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Annotated</span><span class="p">,</span> <span class="n">Literal</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">cadwyn</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">Cadwyn</span><span class="p">,</span>
+    <span class="n">Version</span><span class="p">,</span>
+    <span class="n">VersionBundle</span><span class="p">,</span>
+    <span class="n">VersionedAPIRouter</span><span class="p">,</span>
+    <span class="n">current_dependency_solver</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">fastapi</span><span class="w"> </span><span class="kn">import</span> <span class="n">BackgroundTasks</span><span class="p">,</span> <span class="n">Depends</span>
+
+<span class="n">sent_emails</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">send_welcome_email</span><span class="p">(</span><span class="n">email</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="n">sent_emails</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">email</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">schedule_welcome_email</span><span class="p">(</span>
+    <span class="n">email</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+    <span class="n">background_tasks</span><span class="p">:</span> <span class="n">BackgroundTasks</span><span class="p">,</span>
+    <span class="n">dependency_solver</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span>
+        <span class="n">Literal</span><span class="p">[</span><span class="s2">&quot;fastapi&quot;</span><span class="p">,</span> <span class="s2">&quot;cadwyn&quot;</span><span class="p">],</span> <span class="n">Depends</span><span class="p">(</span><span class="n">current_dependency_solver</span><span class="p">)</span>
+    <span class="p">],</span>
+<span class="p">):</span>
+    <span class="c1"># Dependencies run twice, so we add the task in only one of the runs</span>
+    <span class="k">if</span> <span class="n">dependency_solver</span> <span class="o">==</span> <span class="s2">&quot;fastapi&quot;</span><span class="p">:</span>
+        <span class="n">background_tasks</span><span class="o">.</span><span class="n">add_task</span><span class="p">(</span><span class="n">send_welcome_email</span><span class="p">,</span> <span class="n">email</span><span class="p">)</span>
+
+
+<span class="n">router</span> <span class="o">=</span> <span class="n">VersionedAPIRouter</span><span class="p">()</span>
+
+
+<span class="nd">@router</span><span class="o">.</span><span class="n">post</span><span class="p">(</span><span class="s2">&quot;/users&quot;</span><span class="p">,</span> <span class="n">dependencies</span><span class="o">=</span><span class="p">[</span><span class="n">Depends</span><span class="p">(</span><span class="n">schedule_welcome_email</span><span class="p">)])</span>
+<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">create_user</span><span class="p">():</span>
+    <span class="k">return</span> <span class="p">{}</span>
+
+
+<span class="n">app</span> <span class="o">=</span> <span class="n">Cadwyn</span><span class="p">(</span>
+    <span class="n">versions</span><span class="o">=</span><span class="n">VersionBundle</span><span class="p">(</span><span class="n">Version</span><span class="p">(</span><span class="s2">&quot;2023-02-10&quot;</span><span class="p">),</span> <span class="n">Version</span><span class="p">(</span><span class="s2">&quot;2022-11-16&quot;</span><span class="p">)),</span>
+    <span class="n">run_background_tasks_of_latest_version_dependencies</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">app</span><span class="o">.</span><span class="n">generate_and_include_versioned_routers</span><span class="p">(</span><span class="n">router</span><span class="p">)</span>
+</code></pre></div>
 <h3 id="versioned-dependencies">Versioned dependencies<a class="headerlink" href="#versioned-dependencies" title="Permanent link">&para;</a></h3>
 <p>In the first run, Cadwyn can give a dependency its version's copy, whose parameters (request bodies, query parameters, and so on) are validated and documented in OpenAPI with the request's version of their models and enums. Whether it does depends on how you declare the dependency:</p>
 <ul>
 <li><code>value: T = Depends(f)</code>: every version, including the latest one, uses its copy of <code>f</code>.</li>
-<li><code>value: Annotated[T, Depends(f)]</code> (or <code>Security(f)</code>, or <code>Annotated[f, Depends()]</code>): a version uses its copy of <code>f</code> if the models or enums that the parameters of <code>f</code> validate have instructions in a newer version or in <code>HeadVersion</code>. This includes the models and enums in sub-dependencies, in the types of the fields of models, and in the typed extra fields of models that allow them (<code>__pydantic_extra__</code>). It also includes the models whose bases have such instructions, unless these instructions only change fields that the model overrides without renaming them. It doesn't include what pydantic doesn't validate: class variables, default factories, fields that a subclass overrides, the type args of generic models that no field uses, and the args of generic type aliases that their values don't use (e.g. <code>Unused[Role]</code> with <code>type Unused[T] = str</code>), also behind other type aliases and in the parameters of <code>f</code>. In a type alias that refers to itself, such as <code>type Tree[T] = str | list[Tree[T]]</code>, the references to itself with the same args add nothing, so <code>Tree[Role]</code> doesn't count <code>Role</code>, while references with other args count their args. An alias that Cadwyn cannot expand (e.g. with a <code>TypeVarTuple</code>) counts all of its args. So the latest version uses its copy only if <code>HeadVersion</code> has such instructions. Other versions usually use <code>f</code> itself, with the latest models and enums, except where they already used copies before: when <code>T</code> refers to Pydantic models (Cadwyn copies them for every version) or to enums with instructions, when the other <code>Annotated</code> metadata cannot be hashed (e.g. <code>Security(f, scopes=[...])</code>), when Python's <code>typing</code> cache no longer holds the original <code>Annotated[...]</code> (it keeps a limited number of them, so in apps with many <code>Annotated</code> dependencies this can apply to every version; such copies use the same unversioned classes, so they behave the same), and for <code>Annotated[f, Depends()]</code>, which can already give <code>f</code> copies of the models and enums that its parameters use.</li>
-<li>Pydantic models used as dependencies, such as <code>Depends(Filters)</code>, are copied for every version in both forms, as before. Other classes, such as <code>Depends(RoleChecker)</code>, are not versioned: the parameters of their <code>__init__</code> use the latest models and enums in every version.</li>
+<li><code>value: Annotated[T, Depends(f)]</code> (or <code>Security(f)</code>, or <code>Annotated[f, Depends()]</code>): a version uses its copy of <code>f</code> if the models or enums that the parameters of <code>f</code> validate have instructions in a newer version or in <code>HeadVersion</code>. This includes the models and enums in sub-dependencies, in the types of the fields of models, and in the typed extra fields of models that allow them (<code>__pydantic_extra__</code>). It also includes the models whose bases have such instructions, unless these instructions only change fields that the model overrides without renaming them. It doesn't include what pydantic doesn't validate: class variables, default factories, fields that a subclass overrides, the type args of generic models that no field uses, and the args of generic type aliases that their values don't use (e.g. <code>Unused[Role]</code> with <code>type Unused[T] = str</code>), also behind other type aliases and in the parameters of <code>f</code>. In a type alias that refers to itself, such as <code>type Tree[T] = str | list[Tree[T]]</code>, the references to itself with the same args add nothing, so <code>Tree[Role]</code> doesn't count <code>Role</code>, while references with other args count their args. An alias that Cadwyn cannot expand (e.g. with a <code>TypeVarTuple</code>) counts all of its args. So the latest version uses its copy only if <code>HeadVersion</code> has such instructions. Other versions usually use <code>f</code> itself, with the HEAD models and enums, except where they already used copies before: when <code>T</code> refers to Pydantic models (Cadwyn copies them for every version) or to enums with instructions, when the other <code>Annotated</code> metadata cannot be hashed (e.g. <code>Security(f, scopes=[...])</code>), when Python's <code>typing</code> cache no longer holds the original <code>Annotated[...]</code> (it keeps a limited number of them, so in apps with many <code>Annotated</code> dependencies this can apply to every version; such copies use the same unversioned classes, so they behave the same), and for <code>Annotated[f, Depends()]</code>, which can already give <code>f</code> copies of the models and enums that its parameters use.</li>
+<li>Pydantic models used as dependencies, such as <code>Depends(Filters)</code>, are copied for every version in both forms, as before. Other classes, such as <code>Depends(RoleChecker)</code>, are not versioned: the parameters of their <code>__init__</code> use the HEAD models and enums in every version.</li>
 </ul>
-<p>Where a version uses its copy of a dependency, the dependency receives that version's copies of the models and enums in the first run, not the classes themselves. So <code>isinstance(item, Item)</code>, <code>role is Role.admin</code>, <code>==</code> between the members of a plain <code>Enum</code>, and dicts keyed by enum members do not match them. Compare by value instead (e.g. <code>role.value == "admin"</code>), or do such work only when <code>current_dependency_solver</code> is <code>"cadwyn"</code>, where the dependency gets the latest classes. On FastAPI versions before 0.148, a default that is a member of a plain <code>Enum</code>, such as <code>role: Role = Query(Role.reader)</code> for a query, header, cookie, or form parameter, can also make requests that omit the parameter fail with a 422 when the version's enum rejects the latest member. A <code>str</code> or <code>int</code> enum (e.g. <code>class Role(str, Enum)</code>) avoids this unless the version removes the member or changes its value.</p>
+<p>Where a version uses its copy of a dependency, the dependency receives that version's copies of the models and enums in the first run, not the classes themselves. So <code>isinstance(item, Item)</code>, <code>role is Role.admin</code>, <code>==</code> between the members of a plain <code>Enum</code>, and dicts keyed by enum members do not match them. Compare by value instead (e.g. <code>role.value == "admin"</code>), or do such work only when <code>current_dependency_solver</code> is <code>"cadwyn"</code>, where the dependency gets the HEAD classes. On FastAPI versions before 0.148, a default that is an enum member, such as <code>role: Role = Query(Role.reader)</code> for a query, header, cookie, or form parameter, can also make requests that omit the parameter fail with a 422 when the version removes the member or changes its value.</p>
 <h2 id="version-changes-with-side-effects">Version changes with side effects<a class="headerlink" href="#version-changes-with-side-effects" title="Permanent link">&para;</a></h2>
 <p>Sometimes you will use API versioning to handle a breaking change in your <strong>business logic</strong>, not in the schemas themselves. In such cases, it is tempting to add a version check and follow the new business logic such as:</p>
 <div class="highlight"><pre><span></span><code><span class="c1"># This is wrong. Please do not do this.</span>
@@ -2660,9 +2812,11 @@ Changes:
 <span class="w">    </span><span class="sd">&quot;&quot;&quot;User addresses are now verified by an external service during creation;</span>
 <span class="sd">    invalid addresses return 400 to prevent storing undeliverable locations.</span>
 <span class="sd">    &quot;&quot;&quot;</span>
+
+    <span class="n">instructions_to_migrate_to_previous_version</span> <span class="o">=</span> <span class="p">()</span>
 </code></pre></div>
 <p>Then you will have the following check in your business logic:</p>
-<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">src.versions</span><span class="w"> </span><span class="kn">import</span> <span class="n">versions</span><span class="p">,</span> <span class="n">RejectUserAddressesMissingFromExternalService</span>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">src.versions</span><span class="w"> </span><span class="kn">import</span> <span class="n">RejectUserAddressesMissingFromExternalService</span>
 
 
 <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">create_user</span><span class="p">(</span><span class="n">payload</span><span class="p">):</span>
@@ -2670,10 +2824,10 @@ Changes:
         <span class="n">check_user_address_exists_in_an_external_service</span><span class="p">(</span><span class="n">payload</span><span class="o">.</span><span class="n">address</span><span class="p">)</span>
     <span class="o">...</span>
 </code></pre></div>
-<p>So this change can be contained in any version. Your business logic doesn't know which version it has. And shouldn't.</p>
+<p>So this change can be contained in any version. Your business logic doesn't know which version it has, and it shouldn't.</p>
 <h3 id="warning-against-side-effects">Warning against side effects<a class="headerlink" href="#warning-against-side-effects" title="Permanent link">&para;</a></h3>
 <p>Side effects are a very powerful tool but they must be used with great caution. Are you sure you MUST change your business logic? Are you sure what you are trying to do cannot just be done by a migration? 90% of time, you will <strong>not</strong> need them. Please think twice before using them. API versioning is about having the same underlying app and data while changing the schemas and API endpoints to interact with it. By introducing side effects, you leak versioning into your business logic and possibly even your data which makes your code significantly harder to maintain in the long term. If each side effect adds a single <code>if</code> statement to your logic, then after 100 versions with side effects, you will have 100 additional if statements. If used correctly, Cadwyn helps you maintain decades’ worth of API versions with minimal maintenance effort, and side effects make it significantly harder to do. Changes in the underlying source, structure, or logic of your data should not affect your API or public-facing business logic.</p>
-<p>However, the <a href="../../how_to/change_business_logic/">following use cases</a> often necessitate side effects.</p>
+<p>However, the <a href="../../how_to/change_business_logic/">following use cases</a> often need side effects.</p>
 
 
 

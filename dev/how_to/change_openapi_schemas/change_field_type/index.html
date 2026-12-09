@@ -640,6 +640,8 @@
       
         
       
+        
+      
     
     
     
@@ -1118,6 +1120,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../migrate_data_outside_of_routes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Migrate data outside of routes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -1136,8 +1166,6 @@
       
         
           
-        
-      
         
       
         
@@ -1501,34 +1529,6 @@
   
   
     <li class="md-nav__item">
-      <a href="../../../concepts/changelogs/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Changelogs (deprecated)
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="../../../concepts/testing/" class="md-nav__link">
         
   
@@ -1619,6 +1619,8 @@
   
     
     
+      
+        
       
         
       
@@ -1770,6 +1772,34 @@
     
   
     Design decisions and trade-offs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../theory/architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture
   
 
     
@@ -1937,7 +1967,7 @@
 
 <h1 id="change-field-type-in-schemas">Change field type in schemas<a class="headerlink" href="#change-field-type-in-schemas" title="Permanent link">&para;</a></h1>
 <h2 id="change-the-type-incompatibly">Change the type incompatibly<a class="headerlink" href="#change-the-type-incompatibly" title="Permanent link">&para;</a></h2>
-<p>If your data had a type <code>int</code> and you want to change it to a <code>str</code> in a new version, then your data from the new version can easily break the responses of the old versions, thus making it <a href="../../../concepts/beware_of_data_versioning/">data versioning</a>, not API versioning -- as you are versioning the fundamental structures the user is operating on instead of just the API.</p>
+<p>If your data had a type <code>int</code> and you want to change it to a <code>str</code> in a new version, then your data from the new version can easily break the responses of the old versions, which makes it <a href="../../../concepts/beware_of_data_versioning/">data versioning</a> rather than API versioning: you are versioning the fundamental structures the user operates on instead of just the API.</p>
 <h2 id="expand-the-type">Expand the type<a class="headerlink" href="#expand-the-type" title="Permanent link">&para;</a></h2>
 <p>Suppose your clients could choose a <code>role</code> for your users. Originally, it was only possible to choose <code>admin</code> or <code>regular</code> but you would like to expand it to <code>moderator</code> which has all the permissions of an admin except assigning other admins.</p>
 <p>This is not a breaking change in terms of requests but it <a href="#why-enum-expansion-is-a-breaking-change-for-responses"><strong>can be</strong></a> a breaking change in terms of responses. So if you do consider it a breaking change in terms of responses, do the following:</p>
@@ -1972,7 +2002,7 @@
 </ol>
 <p>You convert moderators to regulars in older versions because it is a safer choice for your users.</p>
 <h3 id="why-enum-expansion-is-a-breaking-change-for-responses">Why enum expansion is a breaking change for responses<a class="headerlink" href="#why-enum-expansion-is-a-breaking-change-for-responses" title="Permanent link">&para;</a></h3>
-<p>Suppose your schema contained a list that contains euros and/or dollars. To unmarshal the JSON, Cadwyn takes the JSON string and tries to convert it to a list of euros and/or dollars. If there appears Georgian lari in the list, Cadwyn will fail to unmarshal such a list, which makes adding an enum value a breaking change for a list of items.</p>
+<p>Suppose your schema contained a list that contains euros and/or dollars. To unmarshal the JSON, your client takes the JSON string and tries to convert it to a list of euros and/or dollars. If there appears Georgian lari in the list, the client will fail to unmarshal such a list, which makes adding an enum value a breaking change for a list of items.</p>
 <p>If an API client expects <code>Array&lt;Euro | Dollar&gt;</code>, then <code>Array&lt;Euro&gt;</code> and <code>Array&lt;Dollar&gt;</code> would both be considered compatible responses but <code>Array&lt;Euro | Dollar | Lari&gt;</code> would not. That happens because <code>Array&lt;Euro | Dollar | Lari&gt;</code> is not a subtype of <code>Array&lt;Euro | Dollar&gt;</code> while <code>Array&lt;Euro&gt;</code> is.</p>
 <p>In a sense, extending an enum that has <code>USD</code> with <code>USD | EUR</code> is equivalent to turning an <code>int</code> field into an <code>int | str</code> field, which is a breaking change. Hence extending an enum is often a breaking change and thus you might not need to solve this problem at all.</p>
 <p>Additional resources:</p>
@@ -1987,11 +2017,11 @@
 <ol>
 <li>Continue storing <code>date_of_birth</code> as a datetime in your database to avoid breaking any old behavior</li>
 <li>
-<p>Add the following migration to <code>versions.v2001_01_01</code> which will turn <code>date_of_birth</code> into a date in 2001_01_01. Note how the validator is used to make sure that <code>date_of_birth</code> is converted to date in the latest version. It is only necessary in Pydantic 2 because it has no implicit casting from datetime to date. Note also how strings are used for types: this is not always necessary; it just allows you to control how Cadwyn is going to render your types. Most of the time you won't need to use strings for types.</p>
+<p>Add the following migration to <code>versions.v2001_01_01</code> which will turn <code>date_of_birth</code> into a date in 2001_01_01. Note how the validator is used to make sure that <code>date_of_birth</code> is converted to date in the latest version. It is only necessary in Pydantic 2 because it has no implicit casting from datetime to date.</p>
 <div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">datetime</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">cadwyn</span><span class="w"> </span><span class="kn">import</span> <span class="n">VersionChange</span><span class="p">,</span> <span class="n">schema</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">pydantic</span><span class="w"> </span><span class="kn">import</span> <span class="n">validator</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pydantic</span><span class="w"> </span><span class="kn">import</span> <span class="n">field_validator</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">users</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseUser</span>
 
 
@@ -2030,7 +2060,12 @@
 </li>
 <li>
 <p>Add both migrations into the VersionBundle:</p>
-<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">cadwyn</span><span class="w"> </span><span class="kn">import</span> <span class="n">Version</span><span class="p">,</span> <span class="n">VersionBundle</span><span class="p">,</span> <span class="n">HeadVersion</span>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">cadwyn</span><span class="w"> </span><span class="kn">import</span> <span class="n">HeadVersion</span><span class="p">,</span> <span class="n">Version</span><span class="p">,</span> <span class="n">VersionBundle</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">.v2001_01_01</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">ChangeUserDateOfBirthFromDatetimeToDate</span><span class="p">,</span>
+    <span class="n">ChangeUserDateOfBirthFromDatetimeToDateInLatest</span><span class="p">,</span>
+<span class="p">)</span>
 
 <span class="n">version_bundle</span> <span class="o">=</span> <span class="n">VersionBundle</span><span class="p">(</span>
     <span class="n">HeadVersion</span><span class="p">(</span><span class="n">ChangeUserDateOfBirthFromDatetimeToDateInLatest</span><span class="p">),</span>
@@ -2051,8 +2086,8 @@
 </ul>
 </li>
 </ol>
-<p>All of these interactions are done internally by Cadwyn. As you see, the process is more than straightforward: requests are converted to HEAD, and responses are converted from HEAD.</p>
-<p>Thus, you have kept the old behavior, added new constrained behavior, and minimized the impact on your business logic as business logic simply doesn't know that <code>date_of_birth</code> in requests is ever a date and that <code>date_of_birth</code> in responses is ever a date. All of this information is hidden in your migration.</p>
+<p>All of these interactions are done internally by Cadwyn. The process itself is straightforward: requests are converted to HEAD, and responses are converted from HEAD.</p>
+<p>Thus, you have kept the old behavior, added new constrained behavior, and minimized the impact on your business logic because the business logic doesn't know that <code>date_of_birth</code> is ever a date in requests or responses. All of this information is hidden in your migration.</p>
 <p>Please note that unlike schemas, routes, and business logic, the migrations written above will likely never need to change because they describe the fundamental differences between the API versions, and these differences cannot be changed in the future because that would defeat the purpose of API versioning. This makes migrations effectively immutable and consequently very cheap to support.</p>
 
 

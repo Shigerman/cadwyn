@@ -640,6 +640,8 @@
       
         
       
+        
+      
     
     
     
@@ -1146,6 +1148,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../migrate_data_outside_of_routes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Migrate data outside of routes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -1164,8 +1194,6 @@
       
         
           
-        
-      
         
       
         
@@ -1529,34 +1557,6 @@
   
   
     <li class="md-nav__item">
-      <a href="../../../concepts/changelogs/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Changelogs (deprecated)
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="../../../concepts/testing/" class="md-nav__link">
         
   
@@ -1647,6 +1647,8 @@
   
     
     
+      
+        
       
         
       
@@ -1798,6 +1800,34 @@
     
   
     Design decisions and trade-offs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../theory/architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture
   
 
     
@@ -1995,24 +2025,25 @@
 <h2 id="to-response-schema">To response schema<a class="headerlink" href="#to-response-schema" title="Permanent link">&para;</a></h2>
 <p>Let's say that we decided to expose the creation date of user's account with a <code>created_at</code> field in our API. This is <strong>not</strong> a breaking change so a new version is completely unnecessary. However, if you believe that you absolutely have to make a new version, then you can simply follow the recommended approach below but add a version change with <a href="../../../concepts/schema_migrations/#remove-a-field-from-the-older-version">field didn't exist instruction</a>.</p>
 <p>You just need to add <code>created_at</code> field into <code>users.UserResource</code>.</p>
-<p>Now you have everything you need at your disposal: field <code>created_at</code> is available in all versions and your users do not even need to do any extra actions. Just make sure that the data for it is available in all versions too. If it's not: make the field optional.</p>
+<p>The <code>created_at</code> field is now available in all versions, and your users don't need to do anything. Make sure that the data for it is available in all versions too. If it isn't, make the field optional.</p>
 <h2 id="to-both-request-and-response-schemas">To both request and response schemas<a class="headerlink" href="#to-both-request-and-response-schemas" title="Permanent link">&para;</a></h2>
 <h3 id="field-is-optional">Field is optional<a class="headerlink" href="#field-is-optional" title="Permanent link">&para;</a></h3>
 <p>Let's say we want our users to be able to specify a middle name but it is nullable. It is not a breaking change so no new version is necessary whether it is requests or responses.</p>
-<p>You just need to add a nullable <code>middle_name</code> field into <code>users.BaseUser</code> as if you were working with a barebones FastAPI app.</p>
+<p>You just need to add an optional <code>middle_name: str | None = None</code> field into <code>users.BaseUser</code> as if you were working with a barebones FastAPI app.</p>
 <h3 id="field-is-required">Field is required<a class="headerlink" href="#field-is-required" title="Permanent link">&para;</a></h3>
 <h4 id="with-compatible-default-value-in-older-versions">With compatible default value in older versions<a class="headerlink" href="#with-compatible-default-value-in-older-versions" title="Permanent link">&para;</a></h4>
 <p>Let's say that our users had a field <code>country</code> that defaulted to <code>USA</code> but our product is now used well beyond United States so we want to make this field required in the HEAD version.</p>
 <ol>
-<li>Remove <code>default="US"</code> from <code>users.UserCreateRequest</code></li>
+<li>Remove <code>default="USA"</code> from <code>users.UserCreateRequest</code></li>
 <li>
 <p>Add the following migration to <code>versions.v2001_01_01</code>:</p>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">cadwyn</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">RequestInfo</span><span class="p">,</span>
     <span class="n">VersionChange</span><span class="p">,</span>
-    <span class="n">schema</span><span class="p">,</span>
     <span class="n">convert_request_to_next_version_for</span><span class="p">,</span>
+    <span class="n">schema</span><span class="p">,</span>
 <span class="p">)</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">users</span><span class="w"> </span><span class="kn">import</span> <span class="n">UserCreateRequest</span><span class="p">,</span> <span class="n">UserResource</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">users</span><span class="w"> </span><span class="kn">import</span> <span class="n">UserCreateRequest</span>
 
 
 <span class="k">class</span><span class="w"> </span><span class="nc">MakeUserCountryRequired</span><span class="p">(</span><span class="n">VersionChange</span><span class="p">):</span>
@@ -2031,8 +2062,8 @@
 </li>
 <li>
 <p>Add this migration into the version bundle:</p>
-<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">cadwyn</span><span class="w"> </span><span class="kn">import</span> <span class="n">Version</span><span class="p">,</span> <span class="n">VersionBundle</span><span class="p">,</span> <span class="n">HeadVersion</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">datetime</span><span class="w"> </span><span class="kn">import</span> <span class="n">date</span>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">cadwyn</span><span class="w"> </span><span class="kn">import</span> <span class="n">HeadVersion</span><span class="p">,</span> <span class="n">Version</span><span class="p">,</span> <span class="n">VersionBundle</span>
+
 <span class="kn">from</span><span class="w"> </span><span class="nn">.v2001_01_01</span><span class="w"> </span><span class="kn">import</span> <span class="n">MakeUserCountryRequired</span>
 
 <span class="n">version_bundle</span> <span class="o">=</span> <span class="n">VersionBundle</span><span class="p">(</span>
@@ -2043,12 +2074,12 @@
 </code></pre></div>
 </li>
 </ol>
-<p>That's it. Our old schemas will now contain a default but in HEAD country will be required. You might notice a weirdness: if we set a default in the old version, why would we also write a migration? That's because of a sad implementation detail of pydantic that <a href="../../../concepts/schema_migrations/#change-a-field-in-the-older-version">prevents us</a> from using defaults from old versions.</p>
+<p>Our old schemas now contain a default, but in HEAD <code>country</code> is required. You might notice a weirdness: if we set a default in the old version, why would we also write a migration? That's because of a sad implementation detail of pydantic that <a href="../../../concepts/schema_migrations/#change-a-field-in-the-older-version">prevents us</a> from using defaults from old versions.</p>
 <h4 id="with-incompatible-default-value-in-older-versions">With incompatible default value in older versions<a class="headerlink" href="#with-incompatible-default-value-in-older-versions" title="Permanent link">&para;</a></h4>
-<p>Let's say that we want to add a required field <code>phone</code> to our users. However, older versions did not have such a field at all. This means that the field is going to be nullable (or nonexistent) in the old versions but required in the HEAD version. This also means that older versions contain a wider type (<code>str | None</code>) than the HEAD version (<code>str</code>). So when we try to migrate request bodies from the older versions to HEAD -- we might receive a <code>ValidationError</code> because <code>None</code> is not an acceptable value for <code>phone</code> field in the new version. Whenever we have a problem like this, when older version contains more data or a wider type set of data,  we can simply define a wider type in our HEAD version and then narrow it in latest.</p>
+<p>Let's say that we want to add a required field <code>phone</code> to our users. However, older versions did not have such a field at all. This means that the field is going to be nullable (or nonexistent) in the old versions but required in the HEAD version. This also means that older versions contain a wider type (<code>str | None</code>) than the HEAD version (<code>str</code>). So when we migrate request bodies from the older versions to HEAD, we might get a <code>ValidationError</code> because <code>None</code> is not an acceptable value for the <code>phone</code> field in the new version. Whenever an older version contains more data or a wider type, we can define a wider type in our HEAD version and then narrow it in latest.</p>
 <p>So we will make <code>phone</code> nullable in HEAD, then make it required in <code>latest</code>, and then make it nullable again in older versions, thus making it possible to convert all of our requests to HEAD.</p>
 <ol>
-<li>Add <code>phone</code> field of type <code>str | None</code> to <code>users.BaseUser</code></li>
+<li>Add <code>phone</code> field of type <code>str | None</code> with a <code>default=None</code> to <code>users.BaseUser</code></li>
 <li>Add <code>phone</code> field of type <code>str | None</code> with a <code>default=None</code> to <code>users.UserResource</code> because all users created with older versions of our API won't have phone numbers.</li>
 <li>
 <p>Add the following migration to <code>versions.v2001_01_01</code> which will make sure that <code>phone</code> is not nullable in 2001_01_01:</p>
@@ -2083,13 +2114,12 @@
 </li>
 <li>
 <p>Add both migrations into our VersionBundle:</p>
-<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">cadwyn</span><span class="w"> </span><span class="kn">import</span> <span class="n">Version</span><span class="p">,</span> <span class="n">VersionBundle</span><span class="p">,</span> <span class="n">HeadVersion</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">datetime</span><span class="w"> </span><span class="kn">import</span> <span class="n">date</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">.v2001_01_01</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
-    <span class="n">MakeUserPhoneNonNullableInLatest</span><span class="p">,</span>
-    <span class="n">AddRequiredPhoneToUser</span><span class="p">,</span>
-<span class="p">)</span>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">cadwyn</span><span class="w"> </span><span class="kn">import</span> <span class="n">HeadVersion</span><span class="p">,</span> <span class="n">Version</span><span class="p">,</span> <span class="n">VersionBundle</span>
 
+<span class="kn">from</span><span class="w"> </span><span class="nn">.v2001_01_01</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">AddRequiredPhoneToUser</span><span class="p">,</span>
+    <span class="n">MakeUserPhoneNonNullableInLatest</span><span class="p">,</span>
+<span class="p">)</span>
 
 <span class="n">version_bundle</span> <span class="o">=</span> <span class="n">VersionBundle</span><span class="p">(</span>
     <span class="n">HeadVersion</span><span class="p">(</span><span class="n">MakeUserPhoneNonNullableInLatest</span><span class="p">),</span>

@@ -638,6 +638,8 @@
       
         
       
+        
+      
     
     
     
@@ -1014,6 +1016,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../how_to/migrate_data_outside_of_routes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Migrate data outside of routes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -1034,8 +1064,6 @@
       
         
           
-        
-      
         
       
         
@@ -1500,6 +1528,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#change-model-configuration-in-the-older-version" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Change model configuration in the older version
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#change-the-description-of-a-schema-in-the-older-version" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1534,34 +1573,6 @@
     
   
     API Version parameter
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../changelogs/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Changelogs (deprecated)
   
 
     
@@ -1672,6 +1683,8 @@
   
     
     
+      
+        
       
         
       
@@ -1836,6 +1849,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../theory/architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -1964,6 +2005,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#change-model-configuration-in-the-older-version" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Change model configuration in the older version
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#change-the-description-of-a-schema-in-the-older-version" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2005,7 +2057,7 @@
 <p>Please note that you only need a migration if it is a breaking change for your users. The scenarios below only describe "what you can do" but not "what you should do". For the "should" part, please refer to the <a href="../../how_to/change_openapi_schemas/add_field/">how-to docs</a>.</p>
 <h2 id="sqlalchemy-and-sqlmodel-classes">SQLAlchemy and SQLModel classes<a class="headerlink" href="#sqlalchemy-and-sqlmodel-classes" title="Permanent link">&para;</a></h2>
 <p>Cadwyn leaves SQLAlchemy and SQLModel classes unchanged when generating API versions. This includes SQLModel classes with or without <code>table=True</code>. You can use these classes in dependencies, request bodies, and response models where FastAPI supports them, but their schemas remain the same across API versions.</p>
-<p><code>schema(...)</code> and the schema-based forms of <code>convert_request_to_next_version_for(...)</code> and <code>convert_response_to_previous_version_for(...)</code> reject these classes with a <code>CadwynStructureError</code>. To version their API representation, define a separate Pydantic <code>BaseModel</code>.</p>
+<p><code>schema(...)</code> and the migrations by schema of <code>convert_request_to_next_version_for(...)</code> and <code>convert_response_to_previous_version_for(...)</code> reject these classes with a <code>CadwynStructureError</code>. To version their API representation, define a separate Pydantic <code>BaseModel</code>.</p>
 <h2 id="add-a-field-to-the-older-version">Add a field to the older version<a class="headerlink" href="#add-a-field-to-the-older-version" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">cadwyn</span><span class="w"> </span><span class="kn">import</span> <span class="n">VersionChange</span><span class="p">,</span> <span class="n">schema</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pydantic</span><span class="w"> </span><span class="kn">import</span> <span class="n">Field</span>
@@ -2035,6 +2087,7 @@
         <span class="n">schema</span><span class="p">(</span><span class="n">MySchema</span><span class="p">)</span><span class="o">.</span><span class="n">field</span><span class="p">(</span><span class="s2">&quot;foo&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">didnt_exist</span><span class="p">,</span>
     <span class="p">)</span>
 </code></pre></div>
+<p>A pydantic model can't drop a field that it inherits. So if a subclass declares a field again or changed it in a newer version, <code>schema(Subclass).field(...).didnt_exist</code> for it fails at startup with an <code>InvalidGenerationInstructionError</code> that names the parent if the parent still has the field in that version. Delete the field from the parent in the same version instead, which deletes it from all of its subclasses.</p>
 <h2 id="change-a-field-in-the-older-version">Change a field in the older version<a class="headerlink" href="#change-a-field-in-the-older-version" title="Permanent link">&para;</a></h2>
 <p>The following code sets an attribute of a field, such as a description:</p>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">cadwyn</span><span class="w"> </span><span class="kn">import</span> <span class="n">VersionChange</span><span class="p">,</span> <span class="n">schema</span>
@@ -2062,25 +2115,53 @@
         <span class="n">schema</span><span class="p">(</span><span class="n">MySchema</span><span class="p">)</span><span class="o">.</span><span class="n">field</span><span class="p">(</span><span class="s2">&quot;foo&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">didnt_have</span><span class="p">(</span><span class="s2">&quot;description&quot;</span><span class="p">),</span>
     <span class="p">)</span>
 </code></pre></div>
+<p>Instructions reject unchanged values, but distinguish values such as <code>True</code> and <code>1</code>, <code>-0.0</code> and <code>0.0</code>, or <code>Decimal("1.0")</code> and <code>Decimal("1.00")</code>. They compare supported builtin values, containers, and type hints without calling user comparison methods; sequence and dict order matters, and unknown objects use identity. Passing the very same object is always redundant, even for NaN.</p>
 <p><strong>ALIAS WARNING:</strong></p>
-<p>Pydantic copies a field's <code>alias</code> into its <code>validation_alias</code> and <code>serialization_alias</code>. For a field that already has an alias, <code>.had(alias=...)</code> and <code>.didnt_have("alias")</code> currently change only <code>alias</code>, so the older version keeps using the old key in requests, responses, and OpenAPI. Cadwyn 9.0 will change the copied aliases too, so Cadwyn emits a <code>FutureWarning</code> for such instructions when it generates the versioned models, and the warning says what to pass. To use the new key now, also change the copied aliases, e.g. <code>.had(alias="old_foo", validation_alias="old_foo", serialization_alias="old_foo")</code>, and add request and response migrations for the key. To keep the current key, remove the alias change from the instruction.</p>
-<p>Cadwyn generates the versioned models when the app first runs, at startup or on the first request, so with <code>-W error</code> or pytest's <code>filterwarnings = ["error"]</code> this warning fails the app there. Fix the instruction if you can. Otherwise, filter the warning:</p>
-<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span>
+<p>Pydantic copies a field's <code>alias</code> into its <code>validation_alias</code> and <code>serialization_alias</code> unless you pass them. Like <code>Field()</code>, <code>.had(alias=...)</code> and <code>.didnt_have("alias")</code> change these copies too, so the older version uses the new key in requests, responses, and OpenAPI. Aliases equal to the original <code>alias</code> follow it too, even if passed explicitly in <code>Field()</code>. Other explicit aliases stay as they are; an instruction can also set them explicitly to keep the newer key, e.g. <code>.had(alias="legacy", validation_alias="a", serialization_alias="a")</code> for <code>Field(alias="a")</code>. <code>.didnt_have()</code> keeps the aliases of a <code>Field()</code> in <code>Annotated</code>, e.g. <code>Annotated[str, Field(alias="foo_key")]</code>, like its other attributes that don't only document the field, unless the module uses <code>from __future__ import annotations</code>. So an alias change needs request and response migrations that rename the key:</p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">cadwyn</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">RequestInfo</span><span class="p">,</span>
+    <span class="n">ResponseInfo</span><span class="p">,</span>
+    <span class="n">VersionChange</span><span class="p">,</span>
+    <span class="n">convert_request_to_next_version_for</span><span class="p">,</span>
+    <span class="n">convert_response_to_previous_version_for</span><span class="p">,</span>
+    <span class="n">schema</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pydantic</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseModel</span><span class="p">,</span> <span class="n">Field</span>
 
-<span class="n">warnings</span><span class="o">.</span><span class="n">filterwarnings</span><span class="p">(</span><span class="s2">&quot;ignore&quot;</span><span class="p">,</span> <span class="sa">r</span><span class="s2">&quot;.* changes the alias of &quot;</span><span class="p">,</span> <span class="ne">FutureWarning</span><span class="p">)</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">MySchema</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
+    <span class="n">foo</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">alias</span><span class="o">=</span><span class="s2">&quot;foo_key&quot;</span><span class="p">)</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">RenameFooKey</span><span class="p">(</span><span class="n">VersionChange</span><span class="p">):</span>
+    <span class="n">description</span> <span class="o">=</span> <span class="p">(</span>
+        <span class="s2">&quot;Renamed the key of &#39;MySchema.foo&#39; from &#39;old_foo_key&#39; to &#39;foo_key&#39;&quot;</span>
+    <span class="p">)</span>
+    <span class="n">instructions_to_migrate_to_previous_version</span> <span class="o">=</span> <span class="p">(</span>
+        <span class="n">schema</span><span class="p">(</span><span class="n">MySchema</span><span class="p">)</span><span class="o">.</span><span class="n">field</span><span class="p">(</span><span class="s2">&quot;foo&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">had</span><span class="p">(</span><span class="n">alias</span><span class="o">=</span><span class="s2">&quot;old_foo_key&quot;</span><span class="p">),</span>
+    <span class="p">)</span>
+
+    <span class="nd">@convert_request_to_next_version_for</span><span class="p">(</span><span class="n">MySchema</span><span class="p">)</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">rename_old_foo_key</span><span class="p">(</span><span class="n">request</span><span class="p">:</span> <span class="n">RequestInfo</span><span class="p">):</span>
+        <span class="n">request</span><span class="o">.</span><span class="n">body</span><span class="p">[</span><span class="s2">&quot;foo_key&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">request</span><span class="o">.</span><span class="n">body</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s2">&quot;old_foo_key&quot;</span><span class="p">)</span>
+
+    <span class="nd">@convert_response_to_previous_version_for</span><span class="p">(</span><span class="n">MySchema</span><span class="p">)</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">rename_foo_key</span><span class="p">(</span><span class="n">response</span><span class="p">:</span> <span class="n">ResponseInfo</span><span class="p">):</span>
+        <span class="n">response</span><span class="o">.</span><span class="n">body</span><span class="p">[</span><span class="s2">&quot;old_foo_key&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">response</span><span class="o">.</span><span class="n">body</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s2">&quot;foo_key&quot;</span><span class="p">)</span>
 </code></pre></div>
+<p>If the data that the older version validates has the key that the field had before the instruction but not its new key, e.g. because a client still sends the old key or a migration is missing, Cadwyn fails instead of giving the field its default: requests get a 422, and responses fail with a <code>ResponseValidationError</code> (a 500). Cadwyn decides this from the data as it comes in, so this also happens when a validator of the model fills the field from other keys. To keep the old key in the older version instead, remove the alias change from the instruction.</p>
 <p><strong>DEFAULTS WARNING:</strong></p>
-<p>If you add <code>default</code> or <code>default_factory</code> to the old version of a schema, it will not manifest in the code automatically. Instead, you should add both the <code>default</code> and <code>default_factory</code>, and then also add the default value using a request migration.</p>
+<p>If you add <code>default</code> or <code>default_factory</code> to the old version of a schema, it will not manifest in the code automatically. Instead, you should add the <code>default</code> or <code>default_factory</code>, and then also add the default value using a request migration.</p>
 <p>The reason for such behaviour is the way Cadwyn works with Pydantic and unfortunately this cannot be changed:</p>
 <p>Cadwyn:</p>
 <ol>
 <li>Receives a request for API version <code>V</code></li>
 <li>Validates the request using the schemas from <code>V</code></li>
-<li>Marshalls the unmarshalled request body into a raw data structure using <code>BaseModel.dict</code> (<code>BaseModel.model_dump</code> in Pydantic v2) with <strong>exclude_unset=True</strong></li>
+<li>Marshalls the unmarshalled request body into a raw data structure using <code>BaseModel.model_dump</code> with <strong>exclude_unset=True</strong> and without computed fields, which HEAD computes itself</li>
 <li>Passes the request through all request migrations from <code>V</code> to <code>latest</code></li>
-<li>Validates the request using <code>latest</code> schemas</li>
+<li>Validates the request using HEAD schemas</li>
 </ol>
-<p>The part that causes the aforementioned problem is Cadwyn's use of <code>exclude_unset=True</code>. Unfortunately, when Cadwyn uses it, default fields are not set, so <code>latest</code> does not receive them. And if latest does not have the same defaults (for example, if the field has no default and is required in latest), then an error will occur. If Cadwyn used <code>exclude_unset=False</code>, then <code>exclude_unset</code> would lose its purpose for Cadwyn users, so giving it up is impractical. Instead, you should set all extras in step 4 in your request migrations.</p>
+<p>The part that causes the aforementioned problem is Cadwyn's use of <code>exclude_unset=True</code>. Unfortunately, when Cadwyn uses it, default fields are not set, so HEAD does not receive them. And if HEAD does not have the same defaults (for example, if the field has no default and is required in HEAD), then an error will occur. If Cadwyn used <code>exclude_unset=False</code>, then <code>exclude_unset</code> would lose its purpose for Cadwyn users, so giving it up is impractical. Instead, you should set all extras in step 4 in your request migrations.</p>
 <h3 id="fields-that-a-schema-inherits">Fields that a schema inherits<a class="headerlink" href="#fields-that-a-schema-inherits" title="Permanent link">&para;</a></h3>
 <p><code>.had(...)</code> and <code>.didnt_have(...)</code> for a field that a schema inherits change the field only in that schema and its subclasses, not in its parents or its siblings:</p>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">cadwyn</span><span class="w"> </span><span class="kn">import</span> <span class="n">VersionChange</span><span class="p">,</span> <span class="n">schema</span>
@@ -2106,7 +2187,8 @@
         <span class="n">schema</span><span class="p">(</span><span class="n">BusinessInvoice</span><span class="p">)</span><span class="o">.</span><span class="n">field</span><span class="p">(</span><span class="s2">&quot;code&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">had</span><span class="p">(</span><span class="n">max_length</span><span class="o">=</span><span class="mi">5</span><span class="p">),</span>
     <span class="p">)</span>
 </code></pre></div>
-<p>In the older version, <code>BusinessInvoice.code</code> has <code>max_length=5</code>, while <code>Invoice.code</code> and <code>PersonalInvoice.code</code> stay unchanged. To change the field in all of these schemas, give the instruction to the parent: <code>schema(Invoice).field("code").had(max_length=5)</code>.</p>
+<p>In the older version, <code>BusinessInvoice.code</code> has <code>max_length=5</code>, while <code>Invoice.code</code> and <code>PersonalInvoice.code</code> stay unchanged. To change the field in all of these schemas, give the instruction to the parent: <code>schema(Invoice).field("code").had(max_length=5)</code>. Renames don't work this way. A pydantic model can't drop a field that it inherits, so <code>had(name=...)</code> in a subclass for a field that its parent still has, in that version or in an older one, fails at startup with an <code>InvalidGenerationInstructionError</code> that names the parent. Rename the field in the schema that declares it instead: <code>schema(Invoice).field("code").had(name="number")</code> renames it in <code>Invoice</code>, <code>BusinessInvoice</code>, and <code>PersonalInvoice</code>. If a subclass changed the field in a newer version (e.g. <code>schema(BusinessInvoice).field("code").had(max_length=5)</code>) or declares it again (e.g. <code>code: str</code> in <code>BusinessInvoice</code>), rename it in that subclass and in the parent in the same version. The subclass then keeps its own changes under the new name. Otherwise, it would keep the old field next to the renamed one, so Cadwyn fails at startup with an <code>InvalidGenerationInstructionError</code> that names the subclass. The same happens when a subclass gets a field with the old name from another base, e.g. a mixin.</p>
+<p>If the older version of <code>BusinessInvoice</code> had both <code>code</code> and <code>number</code>, add <code>number</code> instead of renaming <code>code</code>: <code>schema(BusinessInvoice).field("number").existed_as(type=str, info=Field(max_length=5))</code>, with the type and attributes of <code>BusinessInvoice.code</code> in that version. If <code>BusinessInvoice</code> declares <code>code</code> again, also give its <code>code</code> the type and attributes of <code>Invoice.code</code> with <code>.had(...)</code>, and remove the attributes that only <code>BusinessInvoice</code> sets with <code>.didnt_have(...)</code>, including constraints in <code>Annotated</code>. Deleting a field with <code>.didnt_exist</code> likewise fails if the schema would still inherit it: delete it from the base in the same version too.</p>
 <p>The changes of a parent's field also apply to its subclasses, including the ones that changed the field themselves, with these exceptions:</p>
 <ul>
 <li>A subclass that already has an instruction of its own for the field, in a newer version or earlier in the same version change, keeps the type and the <code>Annotated</code> metadata that the field had at that point. So a later <code>had(type=...)</code> of a parent, listed after it or in an older version, doesn't change the type of the field in that subclass.</li>
@@ -2116,13 +2198,13 @@
 <p>In multiple inheritance, such as <code>class D(C, B)</code>, <code>D</code> takes each field from its first base that has it, as in pydantic. So for a field that both <code>C</code> and <code>B</code> have, e.g. from their common parent, the instructions given only for <code>B</code> don't apply to <code>D</code> unless <code>D</code> changes that field itself. Give the instruction to the common parent, or to <code>D</code> as well. The instructions for a field that only <code>B</code> has, e.g. because <code>B</code> declares it, apply to <code>D</code> as usual.</p>
 <h2 id="add-a-validator-to-the-older-version">Add a validator to the older version<a class="headerlink" href="#add-a-validator-to-the-older-version" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">cadwyn</span><span class="w"> </span><span class="kn">import</span> <span class="n">VersionChange</span><span class="p">,</span> <span class="n">schema</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">pydantic</span><span class="w"> </span><span class="kn">import</span> <span class="n">Field</span><span class="p">,</span> <span class="n">field_validator</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pydantic</span><span class="w"> </span><span class="kn">import</span> <span class="n">field_validator</span>
 
 
 <span class="nd">@field_validator</span><span class="p">(</span><span class="s2">&quot;foo&quot;</span><span class="p">)</span>
 <span class="k">def</span><span class="w"> </span><span class="nf">validate_foo</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">value</span><span class="p">):</span>
-    <span class="k">if</span> <span class="ow">not</span> <span class="s2">&quot;:&quot;</span> <span class="ow">in</span> <span class="n">value</span><span class="p">:</span>
-        <span class="k">raise</span> <span class="ne">TypeError</span>
+    <span class="k">if</span> <span class="s2">&quot;:&quot;</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">value</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;foo must contain a colon&quot;</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">value</span>
 
 
@@ -2137,7 +2219,6 @@
 </code></pre></div>
 <h2 id="remove-a-validator-from-the-older-version">Remove a validator from the older version<a class="headerlink" href="#remove-a-validator-from-the-older-version" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">cadwyn</span><span class="w"> </span><span class="kn">import</span> <span class="n">VersionChange</span><span class="p">,</span> <span class="n">schema</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">pydantic</span><span class="w"> </span><span class="kn">import</span> <span class="n">Field</span><span class="p">,</span> <span class="n">validator</span>
 
 
 <span class="k">class</span><span class="w"> </span><span class="nc">AddFooValidatorToMySchema</span><span class="p">(</span><span class="n">VersionChange</span><span class="p">):</span>
@@ -2149,6 +2230,33 @@
         <span class="n">schema</span><span class="p">(</span><span class="n">MySchema</span><span class="p">)</span><span class="o">.</span><span class="n">validator</span><span class="p">(</span><span class="n">MySchema</span><span class="o">.</span><span class="n">validate_foo</span><span class="p">)</span><span class="o">.</span><span class="n">didnt_exist</span><span class="p">,</span>
     <span class="p">)</span>
 </code></pre></div>
+<p>To remove a validator assigned as a class attribute, pass the attribute name:</p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">cadwyn</span><span class="w"> </span><span class="kn">import</span> <span class="n">VersionChange</span><span class="p">,</span> <span class="n">schema</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pydantic</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseModel</span><span class="p">,</span> <span class="n">field_validator</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">must_be_positive</span><span class="p">(</span><span class="n">value</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+    <span class="k">if</span> <span class="n">value</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;must be positive&quot;</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">value</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">Dimensions</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
+    <span class="n">width</span><span class="p">:</span> <span class="nb">int</span>
+    <span class="n">height</span><span class="p">:</span> <span class="nb">int</span>
+
+    <span class="n">check_width</span> <span class="o">=</span> <span class="n">field_validator</span><span class="p">(</span><span class="s2">&quot;width&quot;</span><span class="p">)(</span><span class="n">must_be_positive</span><span class="p">)</span>
+    <span class="n">check_height</span> <span class="o">=</span> <span class="n">field_validator</span><span class="p">(</span><span class="s2">&quot;height&quot;</span><span class="p">)(</span><span class="n">must_be_positive</span><span class="p">)</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">RequirePositiveWidth</span><span class="p">(</span><span class="n">VersionChange</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Width must now be positive, as height already was.&quot;&quot;&quot;</span>
+
+    <span class="n">instructions_to_migrate_to_previous_version</span> <span class="o">=</span> <span class="p">(</span>
+        <span class="n">schema</span><span class="p">(</span><span class="n">Dimensions</span><span class="p">)</span><span class="o">.</span><span class="n">validator</span><span class="p">(</span><span class="s2">&quot;check_width&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">didnt_exist</span><span class="p">,</span>
+    <span class="p">)</span>
+</code></pre></div>
+<p>In the older version, <code>width</code> can be negative, while <code>height</code> must still be positive. You can also pass the function or <code>Dimensions.check_width</code>, but when one function backs several validators, as <code>must_be_positive</code> does here, Cadwyn raises <code>CadwynStructureError</code> and asks for the name.</p>
 <h2 id="rename-a-schema-in-the-older-version">Rename a schema in the older version<a class="headerlink" href="#rename-a-schema-in-the-older-version" title="Permanent link">&para;</a></h2>
 <p>The following code replaces all schema name occurrences with a new one to ensure that the name is different in openapi.json:</p>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">cadwyn</span><span class="w"> </span><span class="kn">import</span> <span class="n">VersionChange</span><span class="p">,</span> <span class="n">schema</span>
@@ -2163,6 +2271,66 @@
         <span class="n">schema</span><span class="p">(</span><span class="n">MySchema</span><span class="p">)</span><span class="o">.</span><span class="n">had</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">&quot;OtherSchema&quot;</span><span class="p">),</span>
     <span class="p">)</span>
 </code></pre></div>
+<h2 id="change-model-configuration-in-the-older-version">Change model configuration in the older version<a class="headerlink" href="#change-model-configuration-in-the-older-version" title="Permanent link">&para;</a></h2>
+<p>Pass <code>config=ConfigDict(...)</code> to <code>schema(Model).had(...)</code> to change these Pydantic config keys in the older version: <code>arbitrary_types_allowed</code>, <code>extra</code>, <code>frozen</code>, <code>json_schema_extra</code>, <code>str_strip_whitespace</code>, <code>title</code>, <code>validate_by_alias</code>, and <code>validate_by_name</code>. Keys you omit keep their current values. Other keys, such as <code>populate_by_name</code> (use <code>validate_by_name</code> instead), raise <code>CadwynStructureError</code>, and so does a value that the key already has, including Pydantic's default. To remove a key's value, set it explicitly, e.g. <code>ConfigDict(json_schema_extra=None)</code>.</p>
+<p>For example, this older API forbids extra fields and has no <code>nickname</code> field:</p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">cadwyn</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">Cadwyn</span><span class="p">,</span>
+    <span class="n">RequestInfo</span><span class="p">,</span>
+    <span class="n">ResponseInfo</span><span class="p">,</span>
+    <span class="n">Version</span><span class="p">,</span>
+    <span class="n">VersionBundle</span><span class="p">,</span>
+    <span class="n">VersionChange</span><span class="p">,</span>
+    <span class="n">VersionedAPIRouter</span><span class="p">,</span>
+    <span class="n">convert_request_to_next_version_for</span><span class="p">,</span>
+    <span class="n">convert_response_to_previous_version_for</span><span class="p">,</span>
+    <span class="n">schema</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pydantic</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseModel</span><span class="p">,</span> <span class="n">ConfigDict</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">User</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
+    <span class="n">model_config</span> <span class="o">=</span> <span class="n">ConfigDict</span><span class="p">(</span><span class="n">extra</span><span class="o">=</span><span class="s2">&quot;allow&quot;</span><span class="p">)</span>
+    <span class="n">name</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">nickname</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">&quot;anonymous&quot;</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">AllowExtraUserFields</span><span class="p">(</span><span class="n">VersionChange</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;User requests and responses now allow extra fields.&quot;&quot;&quot;</span>
+
+    <span class="n">instructions_to_migrate_to_previous_version</span> <span class="o">=</span> <span class="p">(</span>
+        <span class="n">schema</span><span class="p">(</span><span class="n">User</span><span class="p">)</span><span class="o">.</span><span class="n">had</span><span class="p">(</span><span class="n">config</span><span class="o">=</span><span class="n">ConfigDict</span><span class="p">(</span><span class="n">extra</span><span class="o">=</span><span class="s2">&quot;forbid&quot;</span><span class="p">)),</span>
+        <span class="n">schema</span><span class="p">(</span><span class="n">User</span><span class="p">)</span><span class="o">.</span><span class="n">field</span><span class="p">(</span><span class="s2">&quot;nickname&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">didnt_exist</span><span class="p">,</span>
+    <span class="p">)</span>
+
+    <span class="nd">@convert_request_to_next_version_for</span><span class="p">(</span><span class="n">User</span><span class="p">)</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">supply_nickname</span><span class="p">(</span><span class="n">request</span><span class="p">:</span> <span class="n">RequestInfo</span><span class="p">):</span>
+        <span class="n">request</span><span class="o">.</span><span class="n">body</span><span class="p">[</span><span class="s2">&quot;nickname&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">request</span><span class="o">.</span><span class="n">body</span><span class="p">[</span><span class="s2">&quot;name&quot;</span><span class="p">]</span>
+
+    <span class="nd">@convert_response_to_previous_version_for</span><span class="p">(</span><span class="n">User</span><span class="p">)</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">remove_newer_keys</span><span class="p">(</span><span class="n">response</span><span class="p">:</span> <span class="n">ResponseInfo</span><span class="p">):</span>
+        <span class="k">del</span> <span class="n">response</span><span class="o">.</span><span class="n">body</span><span class="p">[</span><span class="s2">&quot;nickname&quot;</span><span class="p">]</span>
+        <span class="k">del</span> <span class="n">response</span><span class="o">.</span><span class="n">body</span><span class="p">[</span><span class="s2">&quot;server_note&quot;</span><span class="p">]</span>
+
+
+<span class="n">router</span> <span class="o">=</span> <span class="n">VersionedAPIRouter</span><span class="p">()</span>
+
+
+<span class="nd">@router</span><span class="o">.</span><span class="n">post</span><span class="p">(</span><span class="s2">&quot;/users&quot;</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">create_user</span><span class="p">(</span><span class="n">user</span><span class="p">:</span> <span class="n">User</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">User</span><span class="p">:</span>
+    <span class="k">return</span> <span class="n">User</span><span class="o">.</span><span class="n">model_validate</span><span class="p">(</span><span class="n">user</span><span class="o">.</span><span class="n">model_dump</span><span class="p">()</span> <span class="o">|</span> <span class="p">{</span><span class="s2">&quot;server_note&quot;</span><span class="p">:</span> <span class="s2">&quot;created&quot;</span><span class="p">})</span>
+
+
+<span class="n">app</span> <span class="o">=</span> <span class="n">Cadwyn</span><span class="p">(</span>
+    <span class="n">versions</span><span class="o">=</span><span class="n">VersionBundle</span><span class="p">(</span>
+        <span class="n">Version</span><span class="p">(</span><span class="s2">&quot;2001-01-01&quot;</span><span class="p">,</span> <span class="n">AllowExtraUserFields</span><span class="p">),</span>
+        <span class="n">Version</span><span class="p">(</span><span class="s2">&quot;2000-01-01&quot;</span><span class="p">),</span>
+    <span class="p">),</span>
+<span class="p">)</span>
+<span class="n">app</span><span class="o">.</span><span class="n">generate_and_include_versioned_routers</span><span class="p">(</span><span class="n">router</span><span class="p">)</span>
+</code></pre></div>
+<p>Requests are validated with the client's config <strong>before</strong> request migrations, so sending <code>{"name": "Alice", "nickname": "Al"}</code> to the older version returns a 422. Responses migrate <strong>before</strong> they're validated with the client's config, so a response migration must remove the keys that the older version forbids, as <code>remove_newer_keys</code> does above.</p>
+<p>Config instructions work only on <strong>leaf models</strong>. An instruction on a model that has subclasses among the app's versioned models fails at startup, so put it on each subclass instead. Generic parametrizations such as <code>Bag[Item]</code> don't count as subclasses: an instruction on <code>Bag</code> also applies to them, and an instruction on <code>Bag[Item]</code> overrides it for that parametrization.</p>
 <h2 id="change-the-description-of-a-schema-in-the-older-version">Change the description of a schema in the older version<a class="headerlink" href="#change-the-description-of-a-schema-in-the-older-version" title="Permanent link">&para;</a></h2>
 <p>Pydantic uses the docstring of a schema as its description in openapi.json, and Cadwyn copies it into every version of the schema. Use <code>had(description=...)</code> to give the older versions a different description:</p>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">cadwyn</span><span class="w"> </span><span class="kn">import</span> <span class="n">VersionChange</span><span class="p">,</span> <span class="n">schema</span>
@@ -2202,7 +2370,6 @@
     <span class="n">Version</span><span class="p">(</span><span class="s2">&quot;2001-01-01&quot;</span><span class="p">),</span>
 <span class="p">)</span>
 </code></pre></div>
-<p>The <a href="../changelogs/">changelog</a> does not describe changes of schema descriptions.</p>
 
 
 

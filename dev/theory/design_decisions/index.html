@@ -12,6 +12,8 @@
         <link rel="prev" href="../how_to_build_versioning_framework/">
       
       
+        <link rel="next" href="../architecture/">
+      
       
         
       
@@ -636,6 +638,8 @@
       
         
       
+        
+      
     
     
     
@@ -1012,6 +1016,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../how_to/migrate_data_outside_of_routes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Migrate data outside of routes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -1030,8 +1062,6 @@
       
         
           
-        
-      
         
       
         
@@ -1395,34 +1425,6 @@
   
   
     <li class="md-nav__item">
-      <a href="../../concepts/changelogs/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Changelogs (deprecated)
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="../../concepts/testing/" class="md-nav__link">
         
   
@@ -1515,6 +1517,8 @@
   
     
     
+      
+        
       
         
       
@@ -1795,6 +1799,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -1921,33 +1953,35 @@
 
 
 <h1 id="design-decisions-and-trade-offs">Design decisions and trade-offs<a class="headerlink" href="#design-decisions-and-trade-offs" title="Permanent link">&para;</a></h1>
-<p>This page records the trade-offs that Cadwyn has already accepted, the known limitations it lives with, and the rules for changing it. Read it before proposing a change to Cadwyn's behavior. Most of the hard questions here have already been answered, and the answers are usually "do less".</p>
+<p>This page lists the trade-offs Cadwyn has accepted, its known limitations, and the rules for changing it. Read it before you propose a change to Cadwyn's behavior.</p>
 <h2 id="why-most-fixes-are-breaking-changes">Why most fixes are breaking changes<a class="headerlink" href="#why-most-fixes-are-breaking-changes" title="Permanent link">&para;</a></h2>
-<p>Cadwyn's output for an older API version <em>is</em> a public API: the clients of the apps built on Cadwyn depend on it, and they can't opt out of a Cadwyn upgrade. So every change to what an older version accepts, returns, or documents in OpenAPI can break a third party, even when the old behavior was a bug. This is why Cadwyn treats the OpenAPI and behavior of every version as a frozen contract, and why fixing long-standing bugs made 8.0.0 a major release.</p>
-<p>The maintainer's three principles follow from this:</p>
+<p>Cadwyn's output for an older API version is a public API. Clients of apps built on Cadwyn depend on it and can't opt out of a Cadwyn upgrade. Any change to what an older version accepts, returns, or documents in OpenAPI can break them, even when the old behavior was a bug. So Cadwyn treats the OpenAPI and behavior of every version as a frozen contract, and fixing long-standing bugs made 8.0.0 a major release.</p>
+<p>The maintainer's principles follow from this:</p>
 <ol>
 <li>Existing users should almost never get breaking changes.</li>
 <li>FastAPI and Pydantic features should keep working transparently, but only as far as FastAPI and Pydantic themselves go.</li>
-<li>Every change should make Cadwyn simpler if possible. Complexity is the main long-term cost: after 8.0.0, <code>schema_generation.py</code> is about 4,000 lines and <code>structure/versions.py</code> about 2,000.</li>
+<li>Every change should make Cadwyn simpler if possible. Complexity is the main long-term cost: after 8.0.0, <code>schema_generation.py</code> was about 4,000 lines and <code>structure/versions.py</code> about 2,000.</li>
 </ol>
-<p>Cadwyn also doesn't aim for "pay only for what you use". Every app should run roughly the same Cadwyn: prefer one behavior and one code path for everyone over special paths that only some apps take, so that bugs show up for everyone and get fixed once.</p>
+<p>Cadwyn doesn't aim for "pay only for what you use". Prefer one behavior and one code path for every app over special paths that only some apps take, so bugs show up for everyone and get fixed once.</p>
 <h2 id="supported-api">Supported API<a class="headerlink" href="#supported-api" title="Permanent link">&para;</a></h2>
-<p>Everything importable from <code>cadwyn</code> is supported. So are the internals that Airflow's Task SDK builds on, and changing them counts as a breaking change:</p>
+<p>Everything importable from <code>cadwyn</code>, <code>cadwyn_core</code>, and <code>cadwyn_core.exceptions</code> is supported. So are these internals, which Airflow's Task SDK builds on. Changing them is a breaking change:</p>
 <ul>
 <li><code>VersionBundle.versions</code> and <code>VersionBundle.reversed_versions</code></li>
+<li><code>VersionBundle.version_values</code>, e.g. to check that a version exists before you migrate data to or from it</li>
+<li><code>Version.value</code> and <code>Version.changes</code></li>
 <li>the <code>alter_*_instructions</code> attributes of <code>VersionChange</code></li>
-<li>calling the instructions in them (<code>_AlterDataInstruction.__call__</code>) with any object that has a <code>body</code> attribute</li>
-<li><code>generate_versioned_models()</code>, and indexing its result (<code>SchemaGenerator.__getitem__</code> from <code>cadwyn.schema_generation</code>)</li>
+<li>calling the instructions in them (<code>_AlterDataInstruction.__call__</code>) with any object that has a <code>body</code> attribute. <code>migrate_request()</code> and <code>migrate_response()</code> do it for you, and do what routes do around it, so prefer them.</li>
+<li><code>generate_versioned_models()</code>, and indexing its result (<code>SchemaGenerator.__getitem__</code>, from <code>cadwyn_core</code> or <code>cadwyn.schema_generation</code>)</li>
 </ul>
 <h2 id="costs-of-the-architecture">Costs of the architecture<a class="headerlink" href="#costs-of-the-architecture" title="Permanent link">&para;</a></h2>
-<p>These follow from how Cadwyn works and are not bugs. Changes that try to remove them are almost always rejected.</p>
+<p>These follow from how Cadwyn works (see <a href="../architecture/">Architecture</a>). They aren't bugs, and changes that try to remove them are almost always rejected.</p>
 <ul>
-<li><strong>Business logic sees only the latest version.</strong> Older versions are generated copies of the latest models, and migrations are written against the latest models.</li>
-<li><strong>Older versions use copies, not the original classes.</strong> Cadwyn copies models and changed enums for every version. Code that compares by identity (<code>isinstance</code>, <code>is</code>, dicts keyed by enum members) can see these copies, e.g. in the first run of a versioned dependency. Objects that can't be deep-copied (e.g. a validator holding a <code>threading.Lock</code>) fail when their models are versioned.</li>
-<li><strong>Requests are validated twice, and dependencies run twice.</strong> A request is validated by its version's route, migrated, and validated again by the latest version's route. Dependencies run in both passes, so their side effects happen twice unless they check <code>current_dependency_solver</code>. Uploaded <code>bytes</code> files are held in memory twice.</li>
-<li><strong>Migrations only run for the schema you name.</strong> Request and response migrations run when their schema is the route's own body or <code>response_model</code>, not for that schema nested in other schemas or generics. Schema instructions, on the other hand, change a schema everywhere it's used. This is deliberate: it keeps each migration running exactly once, where it was declared.</li>
-<li><strong>Cadwyn relies on FastAPI, Pydantic, and <code>typing</code> internals.</strong> For example: <code>solve_dependencies</code>, <code>fastapi._compat</code>, FastAPI's lazily included routers, <code>FieldInfo</code> internals, and <code>typing</code>'s alias cache. Upstream minor releases can break Cadwyn. The twice-daily workflow upgrades every dependency and runs the tests to catch this. It must always pass, and failures are fixed in Cadwyn, never by pinning or capping a dependency.</li>
-<li><strong>Startup copies every model for every version.</strong> Copying only changed models would make startup much faster, but it changes OpenAPI names and model behavior. It's too large a change, and it isn't planned.</li>
+<li>Business logic sees only the HEAD version. Older versions are generated copies of the HEAD models, and migrations are written against the HEAD models.</li>
+<li>Older versions use copies of the models and of changed enums. Identity checks (<code>isinstance</code>, <code>is</code>, dicts keyed by enum members) see these copies, e.g. in the first run of a versioned dependency. Objects that can't be deep-copied, such as a validator holding a <code>threading.Lock</code>, fail when their models are versioned.</li>
+<li>Requests are validated twice: by their version's route, then, after migration, by the HEAD version's route. Dependencies run in both passes, so their side effects happen twice unless they check <code>current_dependency_solver</code>. Uploaded <code>bytes</code> files are held in memory twice. A model object that an endpoint returns is validated again against Cadwyn's copy of the response model, so its validators and <code>model_post_init</code> run twice, even with a single version (<a href="https://github.com/zmievsa/cadwyn/issues/592">#592</a>). Skipping that would also skip the coercion of objects built with <code>model_construct()</code> or <code>model_copy(update=...)</code>, and change the responses of apps that rely on it.</li>
+<li>Migrations run only for the schema you name: the route's body or <code>response_model</code>, or a member of a union that is (for the requests and responses that are that member). They don't run for that schema nested in other schemas or generics. Schema instructions change a schema everywhere it's used. This way each migration runs once, where it was declared.</li>
+<li>Cadwyn relies on FastAPI, Pydantic, and <code>typing</code> internals, such as <code>solve_dependencies</code>, <code>fastapi._compat</code>, FastAPI's lazily included routers, <code>FieldInfo</code> internals, and <code>typing</code>'s alias cache, so upstream minor releases can break it. The twice-daily workflow upgrades every dependency and runs the tests to catch this. It must always pass. Fix failures in Cadwyn, never by pinning or capping a dependency.</li>
+<li>Startup copies every model for every version. Copying only the changed models would be much faster, but it would change OpenAPI names and model behavior, so it isn't planned.</li>
 </ul>
 <h2 id="decisions-already-made">Decisions already made<a class="headerlink" href="#decisions-already-made" title="Permanent link">&para;</a></h2>
 <table>
@@ -1961,7 +1995,7 @@
 <tbody>
 <tr>
 <td>Generic models (<code>Page[Item]</code>)</td>
-<td>Their type args are always versioned. There is no option to turn it off.</td>
+<td>Their type args are always versioned, with no option to turn it off.</td>
 <td>User-reported bug (#416). Options double the test matrix and the code paths.</td>
 </tr>
 <tr>
@@ -1970,34 +2004,54 @@
 <td>User-reported bug (#466).</td>
 </tr>
 <tr>
-<td><code>Annotated[T, Depends(f)]</code></td>
-<td>Versioned only in the versions that change the models or enums <code>f</code> validates.</td>
-<td>Versioning it everywhere gave copies to identity checks in every version (#467). Missing an exotic case (e.g. a recursive type alias) keeps the previous behavior, which is acceptable.</td>
+<td>Renaming a field in a subclass while a base still has it</td>
+<td>Fails at startup, naming the base. Rename the field where it's declared, and in the same version in subclasses that changed it in newer versions.</td>
+<td>The subclass had both fields, because Pydantic models can't drop inherited fields. Not inheriting from the parent's copy would break the parent's validators and <code>isinstance</code> (#525).</td>
 </tr>
 <tr>
-<td>Converters inside nested models</td>
-<td>Won't do. Write the converter for the outer schema.</td>
-<td>Running nested converters by default would convert data twice for apps that already follow the docs (#468).</td>
+<td>Renaming a field in a parent while a subclass declares it, changed it in a newer version, or gets it from another base</td>
+<td>Fails at startup, naming the subclass. Rename it in the subclass or the other base too, in the same version.</td>
+<td>The subclass had both fields. Renaming it automatically would break apps that already rename it in both, and would guess when other bases have the new name (#581).</td>
+</tr>
+<tr>
+<td><code>didnt_exist</code> for a field that a subclass declares again or changed, while a base still has it</td>
+<td>Fails at startup, naming the base. Delete it from the base in the same version.</td>
+<td>The instruction did nothing, without an error, because the subclass still inherited the base's field (#582).</td>
+</tr>
+<tr>
+<td><code>Annotated[T, Depends(f)]</code></td>
+<td>Versioned only in the versions that change the models or enums that <code>f</code> validates.</td>
+<td>Versioning it everywhere exposed copies to identity checks (#467). Missing an exotic case, such as a recursive type alias, keeps the previous behavior, which is acceptable.</td>
+</tr>
+<tr>
+<td>Migrations of union members (<code>Union[A, B]</code>, <code>Optional[A]</code>)</td>
+<td>Since 9.0, they run for the member that the client's version validated, or whose model the endpoint returned. If Cadwyn can't tell the member, it fails. A migration of the whole union replaces its members' migrations in the same version change.</td>
+<td>User-reported bug (#530). Before 9.0, they never ran for unions. Running one member's migration on another's data would corrupt values. Validating responses to find the member would run their validators twice, since FastAPI validates them after the migrations.</td>
+</tr>
+<tr>
+<td>Migrations inside nested models</td>
+<td>Won't do. Write the migration for the outer schema.</td>
+<td>Running nested migrations by default would convert data twice in apps that already follow the docs (#468).</td>
 </tr>
 <tr>
 <td>Computed fields that return versioned models</td>
-<td>Documented limitation. Expose the data as a regular field instead.</td>
+<td>Documented limitation. Expose the data as a regular field.</td>
 <td>Every Pydantic serializer that picks a model by the value's type loses nested JSON config, changes duck-typed values, or re-wraps user exceptions (#469).</td>
 </tr>
 <tr>
 <td><code>.had(alias=...)</code> and <code>.didnt_have("alias")</code></td>
-<td>8.x warns at startup when the instruction leaves the field's validation or serialization alias unchanged. 9.0 changes them too, so the wire key matches the documented one.</td>
-<td>Clients of apps without migrations rely on the old key, so fixing it at once would break them (#465).</td>
+<td>Since 9.0, they also change the validation and serialization aliases that Pydantic derived from <code>alias</code>, as <code>Field()</code> does, so the wire key matches the documented one. Data with only the old key fails (a 422 or a 500) instead of getting the field's default. 8.x only warned at startup.</td>
+<td>Clients of apps without migrations relied on the old key, so the fix waited for a major release and must fail loudly instead of losing their values (#465).</td>
 </tr>
 <tr>
 <td>Fields whose validation and serialization keys differ</td>
-<td>Fix only requests and responses that would certainly fail ("rescue-only").</td>
-<td>Responses that passed before must not change at all, even if they lost a value.</td>
+<td>Fix only the requests and responses that would certainly fail ("rescue-only").</td>
+<td>Responses that passed before must not change, even if they lost a value.</td>
 </tr>
 <tr>
 <td>Self-referencing models</td>
-<td>Copied when that's safe. Otherwise Cadwyn raises <code>SchemaGenerationError</code> at startup.</td>
-<td>Failing clearly is better than serving wrong shapes silently.</td>
+<td>Copied when that's safe. Otherwise, Cadwyn raises <code>SchemaGenerationError</code> at startup.</td>
+<td>A clear failure is better than serving wrong shapes.</td>
 </tr>
 <tr>
 <td>Enum defaults of omitted parameters on FastAPI before 0.148</td>
@@ -2005,24 +2059,19 @@
 <td>It would fix a pre-existing bug on old FastAPI only, and every attempt added new edge cases.</td>
 </tr>
 <tr>
-<td><code>/changelog</code> and <code>generate_changelog()</code></td>
-<td>Deprecated, and removed in 9.0. Until then, crash fixes only.</td>
-<td>Maintenance cost. Apps can now generate a better and more extensible changelog from their version changes themselves, e.g. with a coding agent.</td>
-</tr>
-<tr>
-<td><code>openapi_prefix</code> argument of <code>Cadwyn()</code></td>
-<td>Deprecated, and kept at least until 2027-01-20.</td>
-<td>FastAPI 0.145.0 removed it.</td>
+<td><code>/changelog</code>, <code>generate_changelog()</code>, and <code>hidden()</code></td>
+<td>Removed in 9.0.</td>
+<td>Maintenance cost. Apps can generate a better changelog from their version changes themselves, e.g. with a coding agent.</td>
 </tr>
 <tr>
 <td>Options and flags</td>
-<td>Avoided in 99% of cases, including for shipping a breaking fix early. A breaking fix waits for a major release.</td>
+<td>Avoided in 99% of cases, and added only with the maintainer's sign-off. A breaking fix doesn't get one to ship early: it waits for a major release.</td>
 <td>Each one doubles the code paths and the tests.</td>
 </tr>
 <tr>
 <td>Minimum supported versions</td>
 <td>Raising the FastAPI minimum to drop compatibility code is fine. The Pydantic and Python minimums are raised only when unavoidable.</td>
-<td>FastAPI moves fast and Cadwyn depends on its internals. Raising the Pydantic or Python minimums blocks more users.</td>
+<td>FastAPI moves fast, and Cadwyn depends on its internals. Raising the Pydantic or Python minimum blocks more users.</td>
 </tr>
 <tr>
 <td>FastAPI before 0.137.1</td>
@@ -2032,40 +2081,90 @@
 </tbody>
 </table>
 <h2 id="known-limitations">Known limitations<a class="headerlink" href="#known-limitations" title="Permanent link">&para;</a></h2>
-<p>These are accepted for now. They are listed so that nobody "discovers" and fixes them as a side quest. A fix for any of them is a separate, deliberate change with its own issue.</p>
+<p>These are accepted for now. Fixing one is a separate change with its own issue.</p>
 <ul>
-<li>Generic models: cyclic generic args, quoted args from other modules, and recursive native type aliases keep the latest models in older versions.</li>
-<li>Dependencies: class dependencies (except Pydantic models) are not versioned. <code>Flag</code> and <code>IntFlag</code> parameters fail. WebSocket routes and streaming (generator or server-sent-event) endpoints don't work in versioned routes.</li>
-<li>Schema instructions: diamond inheritance takes the field from the first base, like Pydantic does. A parent's rename reaches a subclass's own changes only through single, non-generic inheritance.</li>
-<li><code>cadwyn render</code> doesn't render <code>model_config</code>.</li>
-<li>Bodies sent without a <code>Content-Type</code> are parsed as JSON by Cadwyn but ignored by FastAPI.</li>
+<li>A partially parametrized generic model (e.g. <code>Pair[int, T]</code>) fails at startup with a <code>SchemaGenerationError</code> if its typed extra fields (<code>__pydantic_extra__</code> with <code>extra="allow"</code>) use a type parameter whose bound, constraints, or default change in a version, because Pydantic versions differ in how they substitute parameters there. Use type args for all parameters, or a concrete annotation such as <code>__pydantic_extra__: dict[str, Item]</code> (<a href="https://github.com/zmievsa/cadwyn/issues/584">#584</a>).</li>
+<li>Generic models keep the HEAD models in older versions when a type arg refers back to its own model through a quoted annotation, such as <code>Optional[Page["Category"]]</code> in <code>Category</code>, or uses a recursive native <code>type</code> alias. A PEP 695 generic model that refers to itself through a quoted annotation, such as <code>nxt: Optional["Wrap[X]"]</code> in <code>class Wrap[X](BaseModel)</code>, returns a 500 in every version instead of failing at startup. On Pydantic 2.14.2 and newer, this happens only when a version change alters its type arg.</li>
+<li>Recursive native <code>type</code> aliases work only if they contain nothing but builtin types (including <code>Union</code> and <code>Literal</code>) and other such aliases, like <code>type JsonData = dict[str, JsonData] | list[JsonData] | str | int | None</code>. A route that uses one with anything else in it, such as a model, an enum, a forward ref, or <code>Annotated</code>, fails with a <code>SchemaGenerationError</code> that names the alias when Cadwyn generates the route. Models in a reference cycle (e.g. <code>children: "list[Category]"</code> in <code>Category</code>) that use such an alias fail with a <code>SchemaGenerationError</code> if any version has schema or enum instructions.</li>
+<li>Enum copies unwrap enum-valued members, including values passed to <code>had()</code>: for <code>Outer.a = Inner.a</code>, the copy's value is <code>Inner.a.value</code>, and members with equal raw values become aliases.</li>
+<li>A request with a plain <code>Enum</code> or <code>Flag</code> that has <code>enum(...)</code> instructions returns a 500 if the request's version gets its members inside models that Cadwyn doesn't dump (e.g. a top-level <code>Iterable[Item]</code> body), or inside containers and iterators that pydantic doesn't make.</li>
+<li>Every param that reads the body shares a single iterator over a lazy <code>Iterable</code> or <code>Generator</code> value if it's inside a model that Cadwyn doesn't turn into data (e.g. a top-level <code>Iterable[Item]</code> body, or a <code>list[Item]</code> body in an app with dependency overrides). So a dependency that consumes its items leaves fewer of them for the endpoint, while in plain FastAPI each param gets its own iterator. Use <code>list[...]</code> for such values if more than one param reads them.</li>
+<li>A strict response model (e.g. <code>ConfigDict(strict=True)</code>) with a plain <code>Enum</code> or <code>Flag</code> that has <code>enum(...)</code> instructions returns a 500 in every version, including the latest. This includes optional fields and nested models or containers. Add <code>Field(strict=False)</code> to the enum field. In older versions, a response migration that supplies that version's enum members also works (see <a href="../../concepts/enum_migrations/#how-cadwyn-copies-enums">Enum migrations</a>). A fix would change the enum's schema and what custom schema hooks see (<a href="https://github.com/zmievsa/cadwyn/issues/605">#605</a>).</li>
+<li>Schema instructions:<ul>
+<li>Diamond inheritance takes the field from the first base, as Pydantic does.</li>
+<li>A parent's rename reaches a subclass's own changes only through single, non-generic inheritance.</li>
+<li>A parent's rename of <code>x</code> to <code>y</code> leaves both <code>x</code> and <code>y</code>, without a startup error, in a subclass that declares <code>x</code> again, if a class between them changed <code>x</code> in a newer version and deletes it in the version of the rename. For example, <code>schema(Middle).field("x").had(description=...)</code>, then <code>schema(Parent).field("x").had(name="y")</code> and <code>schema(Middle).field("x").didnt_exist</code> with <code>class Child(Middle)</code> declaring <code>x</code>.</li>
+<li><code>had(default=PydanticUndefined)</code> doesn't make a field required when its default is declared in <code>Annotated[..., Field(default=...)]</code>.</li>
+<li><code>didnt_have(...)</code> raises an <code>AttributeError</code> when the attribute is a read-only property of an <code>Annotated</code> metadata object.</li>
+<li><code>schema(Model).validator(...).existed</code> for a computed field fails on Python before 3.13.</li>
+</ul>
+</li>
+<li>Alias instructions decide from the incoming data whether it has only a field's old key (see <code>.had(alias=...)</code> in <a href="#decisions-already-made">Decisions already made</a>). So the <code>renamed_key</code> error happens even when a model validator would fill the field from other keys, e.g. a <code>model_validator(mode="before")</code> that copies a <code>compatibility_name</code> key into it.</li>
+<li>Defaults: Cadwyn swaps in the version's model classes, enum classes, and functions only inside the lists, tuples, and dicts in defaults and other field attributes (see <a href="../../concepts/schema_generation/#defaults">Defaults</a>). Elsewhere, they stay the HEAD ones: e.g. in sets, deques, <code>MappingProxyType</code>, a <code>defaultdict</code>'s <code>default_factory</code>, dataclass and model instances, or <code>functools.partial</code> args. Each version gets a <code>copy.deepcopy()</code> of subclasses of <code>list</code>, <code>tuple</code>, and <code>dict</code>, and of containers that contain themselves. So a custom <code>__deepcopy__</code> or <code>__reduce__</code> decides what versions share (one that returns <code>self</code> shares the whole default), a sentinel inside is a different object in every version, <code>Counter</code> loses its attributes, and some cycles through tuples lose identity.</li>
+<li><code>cadwyn render</code> renders <code>model_config</code> only for models whose config a version changes, and omits it for the rest. It renders <code>AliasChoices</code> and <code>AliasPath</code> as calls that raise a <code>TypeError</code>, and subclasses of scalars such as <code>int</code> and <code>str</code> as the base type. It raises <code>CadwynRenderError</code> for defaults it can't reproduce, such as recursive or shared mutable defaults, subclasses whose <code>repr</code> looks like a builtin container or whose constructor changes the items it's given, distinct set items or dict keys with the same <code>repr</code>, or a <code>defaultdict</code> with a lambda factory. Use a named <code>Field(default_factory=...)</code> function for these (see <a href="../../concepts/schema_generation/#rendering-schemas">Rendering schemas</a>). Other subclasses render through their constructor and <code>__repr__</code>, which must reproduce their contents and state.</li>
+<li>Class dependencies (except Pydantic models) aren't versioned.</li>
+<li>WebSocket routes select the API version and support existence, path, name, and dependency instructions, but Cadwyn doesn't migrate their schemas or messages.</li>
+<li>Streaming (generator or server-sent-event) endpoints don't work in versioned routes.</li>
+<li>Request bodies that are lists or dicts of models (e.g. <code>list[Model]</code>) pass the client's extra keys and set fields to the HEAD version only when Cadwyn can be sure they're right (<a href="https://github.com/zmievsa/cadwyn/issues/566">#566</a>). Roughly, both versions must have the same fields, keys, and defaults at the same place, directly in lists, dicts, or unions, with no validators that get the raw input (e.g. <code>model_validator(mode="before")</code>) and no custom <code>__init__</code>. Every HEAD-version param that reads the body must validate it the same way. Models in tuples, sets, or deques, root models, and all bodies in apps with <code>app.dependency_overrides</code> never qualify. Other models are read by their attributes, as before: they lose their extra keys, and all their fields count as set. A required field whose alias differs from its name returns a 500. An optional one whose model doesn't validate its serialization alias (e.g. <code>Field(default=0, alias="x", validation_alias="v")</code>) gets its default without an error.</li>
+<li>Request body models that override <code>model_dump()</code> (e.g. SQLModel models) still pass their computed fields to the HEAD version as input: as extra keys, or as a 500 if the model forbids extra keys. Cadwyn can't tell whether an override accepts <code>exclude_computed_fields</code> (SQLModel before 0.0.26 doesn't), so it calls it as before (#570).</li>
+<li><code>Json[...]</code> fields of request bodies (<a href="https://github.com/zmievsa/cadwyn/issues/538">#538</a>): Cadwyn encodes their values for the HEAD version only when it can be sure that the HEAD version gets what the client sent. Otherwise, the HEAD version parses the already parsed values again. A value that isn't a string then returns a 500 in every version, unless a migration encoded it as a JSON string. <code>Json[str]</code> returns a 500 or another string. <code>Json[Any]</code> and other types that accept several JSON types give the endpoint another value, e.g. <code>123</code> instead of <code>"123"</code>. Cadwyn encodes only the strings that the client sent and that are still at their place, including in copies made with <code>dict()</code> or <code>copy.deepcopy()</code>. It passes values as they are when:<ul>
+<li>a migration set the value as a string, or the value doesn't survive a JSON round trip (e.g. an empty string, null, a tuple, a NaN, or a dict with mixed key types). Cadwyn still encodes the client's other strings. One exception: if a migration interns the client's string with <code>sys.intern()</code> and puts equal interned JSON at the same place, Python returns the client's string object. Cadwyn then encodes it, and the endpoint gets a string instead of the parsed JSON.</li>
+<li>a migration moved or removed a client's string (e.g. by reordering a list), replaced a list, dict, or model with another type, or put keys other than strings, numbers, booleans, and null in a dict on the way to the field</li>
+<li>the body differs between the request's version and the HEAD one, or a HEAD-version dependency reads it as another type (e.g. <code>body: dict = Body()</code>)</li>
+<li>the body's schema isn't plain JSON, e.g. it has validators, serializers, <code>model_post_init</code>, computed fields, default factories other than builtin containers (e.g. <code>Field(default_factory=lambda: 1)</code> next to a <code>Json[...]</code> field returns a 500), unions with non-JSON members (e.g. models or dates), models that allow extra keys or dump to other keys, or <code>Json[...]</code> fields in tuples, in self-referencing models, or more than 8 models deep</li>
+<li>the request has no body, or, on FastAPI 0.158.2 and newer, a migration sets the body of an omitted optional form model</li>
+<li>the field is in a <code>list</code> or <code>dict</code> body that falls back (see above), or has a string value there</li>
+<li>a request migration runs and the field has a string that Python shares, such as <code>""</code> or some one-character strings (e.g. <code>"5"</code> with some pydantic-core versions, which becomes <code>5</code>)</li>
+</ul>
+</li>
+<li>Unions of form models on FastAPI 0.153.0 and newer: Cadwyn can't pass a list, set, or tuple from a validator or a migration whole to every member when one member takes that field as a single value (e.g. <code>value: Any</code>) and another as repeated values (e.g. <code>value: list[str]</code>) or as an extra field. On FastAPI 0.153.0 to 0.160.x, the body passes as it is, like in Cadwyn 8.x: a single-value field gets only the last item, and a repeated-values field gets a set or tuple as one item. If that member accepts the body, the endpoint gets a wrong value without an error, e.g. <code>["b"]</code> instead of <code>["a", "b"]</code>. On FastAPI 0.161.0 and newer, the request fails with a <code>CadwynError</code> that names the field and the members, as it does when a form model outside the union (e.g. of a dependency override) shares the body and would get a list in a list.</li>
+<li>Form models on FastAPI 0.158.2 and newer: FastAPI reads a form model and the other form params of the endpoint, its dependencies, and their overrides from one dict body. Cadwyn gives each param what FastAPI would give it for the migrated request, e.g. an <code>int</code> where the form had a string, if a migration set one.<ul>
+<li>If Cadwyn can't, the request fails with a <code>CadwynError</code> (a 500): when a param takes the whole body (e.g. <code>payload: dict = Body()</code> in an override), when another param uses the alias of an endpoint's form model that a dependency declares, or, after a migration, when a param reads a key that the form model took under another name (e.g. through <code>AliasChoices</code>) or the model's migrated body isn't a dict, and when a migration sets a key to a dict or a collection in a collection while an optional form model is omitted, since a form can't hold it. Use distinct names or aliases, or read the form from <code>Request</code>.</li>
+<li>If an optional form model was omitted and nothing else reads the form, a migrated key named like the model param counts as the embedded model. For <code>body: Annotated[Optional[MyModel], Form()] = None</code> whose model has a <code>body: str</code> field, <code>request.body = {"body": "value"}</code> fails. Set <code>request.body = {"body": {"body": "value"}}</code>.</li>
+</ul>
+</li>
+<li>Cadwyn closes uploaded files after the response, even after the client disconnects. A file close that never returns blocks the request and server shutdown. Plain FastAPI apps mounted in a Cadwyn app close their own uploads, and <code>VersionPickingMiddleware</code> interrupts that when the client disconnects, so their files stay open.</li>
 </ul>
 <h2 id="rules-for-changing-cadwyn">Rules for changing Cadwyn<a class="headerlink" href="#rules-for-changing-cadwyn" title="Permanent link">&para;</a></h2>
 <p><strong>Scope</strong></p>
 <ul>
 <li>Fix the reported bug, not its neighbors.</li>
-<li>Bugs you find yourself go into an issue. Fix them only if a user reported them or they crash.</li>
-<li>Features that Cadwyn doesn't support, such as WebSockets, streaming endpoints, and migrations of <code>StreamingResponse</code> or <code>FileResponse</code>, aren't added as part of a fix.</li>
+<li>File the bugs you find yourself as issues. Fix them only if a user reported them or they crash.</li>
+<li>Don't add unsupported features as part of a fix, such as migrations of WebSocket messages, streaming endpoints, <code>StreamingResponse</code>, or <code>FileResponse</code>.</li>
 <li>Don't widen a change during review. If a review uncovers a new problem, file it.</li>
-<li>Don't add options or flags to keep both behaviors unless the maintainer has signed off on them.</li>
-<li>If a simple workaround exists in user code and the fix in Cadwyn is complex, document the workaround instead.</li>
+<li>If user code has a simple workaround and the fix in Cadwyn is complex, document the workaround instead.</li>
+<li>Rank review findings by how likely they are in real apps. A contrived case that breaks working output still gets fixed, but it shouldn't drive the design.</li>
+<li>Decide which breaking changes a major release takes when the work starts, not in the audit before the release. 8.0.0 rolled back and redesigned two fixes late (#457 and #475, #458 and #474).</li>
 </ul>
 <p><strong>What a change may alter</strong></p>
 <ul>
 <li>Compare every change against the last release, not against an idea of correct behavior.</li>
-<li>A change may alter output that is broken today: a crash, a 500, an empty or lost value. It may not alter output that works today, even if that output is wrong, unless the maintainer accepts it as a breaking change with an upgrade note in the CHANGELOG.</li>
-<li>OpenAPI of every version counts as output, including schema names.</li>
-<li>When behavior differs from the docs and clients rely on the behavior, a fix toward the docs is a breaking change. Warn about it at startup in the current major version, naming the model, the field, and how to keep working, and change the behavior in the next major version.</li>
+<li>Cadwyn must not be stricter or safer than FastAPI or Pydantic, or try to fix their shortcomings. <code>tests/test_fastapi_equivalence.py</code> checks this for the routes that no version change touches (see <a href="../architecture/#the-path-of-a-request">The path of a request</a>). Its list of the cases that still differ from FastAPI may only shrink: a change must not add a case to it.</li>
+<li>A change may alter output that is broken today: a crash, a 500, an empty or lost value. It may not alter output that works today, even if it's wrong, unless the maintainer accepts it as a breaking change with an upgrade note in the CHANGELOG.</li>
+<li>The OpenAPI of every version counts as output, including schema names.</li>
+<li>When clients rely on behavior that differs from the docs, a fix toward the docs is a breaking change. Warn at startup in the current major version, naming the model, the field, and how to keep working, and change the behavior in the next one.</li>
 </ul>
 <p><strong>How to fix</strong></p>
 <ul>
 <li>Prefer doing less. Narrow the fix, apply it only when the old path fails ("retry on failure", not an extra validation pass), or go back to the last release's code path.</li>
+<li>If every review round finds new edge cases in the same part of a fix, remove that part instead of patching it again.</li>
 <li>Don't reimplement FastAPI, Pydantic, or CPython logic. Call their functions, and evaluate annotations only where FastAPI itself does.</li>
 <li>Make safety checks allow-lists. Anything unknown takes the old behavior.</li>
 <li>Decide statically, not by the order in which models happen to be generated.</li>
-<li>Invalid instructions or models fail at startup with an error that names the model and the field. Never fail later at request time, and never serve wrong data silently.</li>
-<li>When you rely on a private FastAPI or Pydantic internal, check that it exists at import time and fail with a clear error if it changed. Never fall back silently.</li>
+<li>Find what needs versioning and copy it in one traversal, never two that must agree. Finding must not copy, wrap, or rebuild unchanged models.</li>
+<li>Keep the user's objects as they are, and copy only what FastAPI or Pydantic would mutate. <code>deepcopy</code> doesn't isolate things: it goes through <code>typing</code>'s caches and breaks objects compared with <code>is</code>, such as FastAPI's sentinels.</li>
+<li>Caches may share structure between models or versions, but never user-visible state such as a stateful default factory.</li>
+<li>Invalid instructions or models fail at startup with an error that names the model and the field. Never fail later at request time, and never serve wrong data without an error.</li>
+<li>When you rely on a private FastAPI or Pydantic internal, check at import time that it exists, and fail with a clear error if it changed instead of falling back.</li>
 <li><code>Cadwyn()</code> accepts FastAPI's parameters and passes each of them to every router it creates.</li>
+<li>In the user docs, describe the common case and its workaround. The full list of shapes that a rule covers belongs in the tests.</li>
+</ul>
+<p><strong>How to check a change</strong></p>
+<ul>
+<li>Compare the requests and the OpenAPI of every version against the last release, installed in its own checkout or virtual environment.</li>
+<li>Run the tests on the minimum supported and the latest Pydantic, and on Python 3.11 and 3.14. Check CI on every operating system before merging: recursion and stack limits differ on Windows and macOS.</li>
+<li>Pytest puts the root of the checkout it runs from first on <code>sys.path</code>, so run a test file from the checkout that you want to test.</li>
+<li>After merging <code>main</code> into a branch, look for top-level functions that are now defined twice. The later definition wins without a warning.</li>
 </ul>
 
 
@@ -2119,6 +2218,22 @@
             </div>
           </a>
         
+        
+          
+          <a href="../architecture/" class="md-footer__link md-footer__link--next" aria-label="Next: Architecture">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Architecture
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
         
       </nav>
     

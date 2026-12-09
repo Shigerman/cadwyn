@@ -9,7 +9,7 @@
       
       
       
-        <link rel="prev" href="../changelogs/">
+        <link rel="prev" href="../api_version_parameter/">
       
       
         <link rel="next" href="../../home/CONTRIBUTING/">
@@ -638,6 +638,8 @@
       
         
       
+        
+      
     
     
     
@@ -1014,6 +1016,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../how_to/migrate_data_outside_of_routes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Migrate data outside of routes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -1034,8 +1064,6 @@
       
         
           
-        
-      
         
       
         
@@ -1399,34 +1427,6 @@
                 
   
   
-  
-  
-    <li class="md-nav__item">
-      <a href="../changelogs/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Changelogs (deprecated)
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
     
   
   
@@ -1530,6 +1530,8 @@
   
     
     
+      
+        
       
         
       
@@ -1694,6 +1696,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../theory/architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -1768,9 +1798,9 @@
 </code></pre></div>
 <p>The following process is recommended when creating a new version:</p>
 <ol>
-<li>Before creating a new version, apply the changes you want to your logic and schemas in the latest version (i.e., introduce the intended breaking changes), and then run the tests in the head directory. The failing tests will indicate the broken contracts</li>
+<li>Before creating a new version, apply the changes you want to your logic and schemas in the HEAD version (i.e., introduce the intended breaking changes), and then run the tests in the head directory. The failing tests will indicate the broken contracts</li>
 <li>Create a new subdirectory in <code>tests</code>, name it after the previous version (e.g., v2024_05_04), and copy only the failing tests into it. Ensure that these tests invoke the old version of the API</li>
-<li>Write a <code>VersionChange</code> that fixes the tests in this previous version using converters. In the new version, those same tests should still fail</li>
+<li>Write a <code>VersionChange</code> that fixes the tests in this previous version using data migrations. In the new version, those same tests should still fail</li>
 <li>Modify the tests in the head directory so that they validate the new API contract and pass successfully</li>
 </ol>
 <p>This approach helps to keep old versions covered by tests while minimizing test code duplication.</p>
@@ -1811,7 +1841,7 @@
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../changelogs/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Changelogs (deprecated)">
+          <a href="../api_version_parameter/" class="md-footer__link md-footer__link--prev" aria-label="Previous: API Version parameter">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -1821,7 +1851,7 @@
                 Previous
               </span>
               <div class="md-ellipsis">
-                Changelogs (deprecated)
+                API Version parameter
               </div>
             </div>
           </a>

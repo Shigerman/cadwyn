@@ -638,6 +638,8 @@
       
         
       
+        
+      
     
     
     
@@ -1014,6 +1016,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../how_to/migrate_data_outside_of_routes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Migrate data outside of routes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -1034,8 +1064,6 @@
       
         
           
-        
-      
         
       
         
@@ -1277,6 +1305,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#customizing-openapi" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Customizing OpenAPI
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#custom-docs-static-assets" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1499,34 +1538,6 @@
   
   
     <li class="md-nav__item">
-      <a href="../changelogs/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Changelogs (deprecated)
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="../testing/" class="md-nav__link">
         
   
@@ -1617,6 +1628,8 @@
   
     
     
+      
+        
       
         
       
@@ -1781,6 +1794,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../theory/architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -1854,6 +1895,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#customizing-openapi" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Customizing OpenAPI
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#custom-docs-static-assets" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1891,17 +1943,16 @@
 
 
 <h1 id="main-app">Main App<a class="headerlink" href="#main-app" title="Permanent link">&para;</a></h1>
-<p>Cadwyn's standard usage involves a single customized FastAPI app: <code>cadwyn.Cadwyn</code>. It accepts the same arguments as <code>fastapi.FastAPI</code> plus two additional keyword-only arguments:</p>
+<p>Cadwyn's standard usage involves a single customized FastAPI app: <code>cadwyn.Cadwyn</code>. It accepts the same arguments as <code>fastapi.FastAPI</code> plus several additional keyword-only arguments. The most important ones are:</p>
 <ul>
 <li>Required <code>versions: VersionBundle</code> describes <a href="../version_changes/#versionbundle">all versions</a> of your app</li>
 <li>Optional <code>api_version_parameter_name: str = "x-api-version"</code> is the parameter that Cadwyn uses for <a href="#routing">routing</a> to different API versions of your app</li>
 </ul>
 <p>After you have defined the main app, you can add versioned API routers to it using <code>Cadwyn.generate_and_include_versioned_routers(*routers)</code></p>
-<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">cadwyn</span><span class="w"> </span><span class="kn">import</span> <span class="n">VersionedAPIRouter</span><span class="p">,</span> <span class="n">Cadwyn</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">versions</span><span class="w"> </span><span class="kn">import</span> <span class="n">my_version_bundle</span>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">cadwyn</span><span class="w"> </span><span class="kn">import</span> <span class="n">Cadwyn</span><span class="p">,</span> <span class="n">Version</span><span class="p">,</span> <span class="n">VersionBundle</span><span class="p">,</span> <span class="n">VersionedAPIRouter</span>
 
-
-<span class="n">router</span> <span class="o">=</span> <span class="n">VersionedAPIRouter</span><span class="p">(</span><span class="n">prefix</span><span class="o">=</span><span class="s2">&quot;/users&quot;</span><span class="p">)</span>
+<span class="n">my_version_bundle</span> <span class="o">=</span> <span class="n">VersionBundle</span><span class="p">(</span><span class="n">Version</span><span class="p">(</span><span class="s2">&quot;2022-11-16&quot;</span><span class="p">))</span>
+<span class="n">router</span> <span class="o">=</span> <span class="n">VersionedAPIRouter</span><span class="p">()</span>
 
 
 <span class="nd">@router</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;/users/&quot;</span><span class="p">,</span> <span class="n">tags</span><span class="o">=</span><span class="p">[</span><span class="s2">&quot;users&quot;</span><span class="p">])</span>
@@ -1917,10 +1968,10 @@
 <span class="n">app</span> <span class="o">=</span> <span class="n">Cadwyn</span><span class="p">(</span><span class="n">versions</span><span class="o">=</span><span class="n">my_version_bundle</span><span class="p">)</span>
 <span class="n">app</span><span class="o">.</span><span class="n">generate_and_include_versioned_routers</span><span class="p">(</span><span class="n">router</span><span class="p">)</span>
 </code></pre></div>
-<p>That's it. <code>generate_and_include_versioned_routers()</code> will generate all versions of your routers based on the <code>versions</code> argument.</p>
+<p><code>generate_and_include_versioned_routers()</code> will generate all versions of your routers based on the <code>versions</code> argument.</p>
 <h2 id="routing">Routing<a class="headerlink" href="#routing" title="Permanent link">&para;</a></h2>
-<p>Cadwyn is built on header-based routing. First, requests are routed to the appropriate API version based on the version header (<code>x-api-version</code> by default). Second, requests are routed by the appropriate url path and method. Currently, Cadwyn works only with ISO 8601 date-based versions (such as <code>2022-11-16</code>). If a user provides a date that does not match any of the versions exactly, Cadwyn selects the closest earlier applicable version. For example, <code>2022-11-16</code> in a request can be matched by <code>2022-11-15</code> or <code>2000-01-01</code> but not by <code>2022-11-17</code>.</p>
-<p>However, header-based routing is the default way to use Cadwyn. If you want to use any other form of routing, you can use Cadwyn directly through <code>cadwyn.generate_versioned_routers()</code> or subclass <code>cadwyn.Cadwyn</code> with a different router and middleware. Remember to update the <code>VersionBundle.api_version_var</code> variable each time you route a request to a version. This variable allows Cadwyn to do <a href="../version_changes/#version-changes-with-side-effects">side effects</a> and <a href="../version_changes/#data-migrations">data migrations</a>.</p>
+<p>Cadwyn is built on header-based routing. First, requests are routed to the appropriate API version based on the version header (<code>x-api-version</code> by default). Second, requests are routed by the appropriate url path and method. By default, Cadwyn uses ISO 8601 date-based versions (such as <code>2022-11-16</code>), but it also supports <a href="../api_version_parameter/#api-version-format">arbitrary strings</a> as versions. If a user provides a date that does not match any of the versions exactly, Cadwyn selects the closest earlier applicable version. For example, <code>2022-11-16</code> in a request can be matched by <code>2022-11-15</code> or <code>2000-01-01</code> but not by <code>2022-11-17</code>.</p>
+<p>Header-based routing is only the default. Cadwyn can also take the version from a <a href="../api_version_parameter/#api-version-location">URL path parameter</a>. If you want to use any other form of routing, you can use Cadwyn directly through <code>cadwyn.generate_versioned_routers()</code> or subclass <code>cadwyn.Cadwyn</code> with a different router and middleware. Remember to update the <code>VersionBundle.api_version_var</code> variable each time you route a request to a version. This variable allows Cadwyn to do <a href="../version_changes/#version-changes-with-side-effects">side effects</a> and <a href="../version_changes/#data-migrations">data migrations</a>.</p>
 <h3 id="versionedapirouter">VersionedAPIRouter<a class="headerlink" href="#versionedapirouter" title="Permanent link">&para;</a></h3>
 <p>Cadwyn has its own API Router class: <code>cadwyn.VersionedAPIRouter</code>. You are free to use a regular <code>fastapi.APIRouter</code> but <code>cadwyn.VersionedAPIRouter</code> has a special decorator <code>only_exists_in_older_versions(route)</code> which allows you to define routes that have been previously deleted. First you define the route and then add this decorator to it.</p>
 <h3 id="using-fastapi-pagination">Using fastapi-pagination<a class="headerlink" href="#using-fastapi-pagination" title="Permanent link">&para;</a></h3>
@@ -1949,6 +2000,59 @@
 <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">list_users</span><span class="p">(</span><span class="n">params</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span><span class="n">Params</span><span class="p">,</span> <span class="n">Depends</span><span class="p">()])</span> <span class="o">-&gt;</span> <span class="n">Page</span><span class="p">[</span><span class="n">User</span><span class="p">]:</span>
     <span class="k">return</span> <span class="n">paginate</span><span class="p">(</span><span class="n">get_users</span><span class="p">(),</span> <span class="n">params</span><span class="p">)</span>
 </code></pre></div>
+<h2 id="customizing-openapi">Customizing OpenAPI<a class="headerlink" href="#customizing-openapi" title="Permanent link">&para;</a></h2>
+<p>Pass a synchronous <code>openapi_customizer</code> callback to <code>Cadwyn()</code> to edit each version's OpenAPI document. <code>Cadwyn()</code> raises a <code>TypeError</code> if the callback is async. It receives the generated schema and the selected version as a string, or <code>None</code> for <code>/openapi.json?version=unversioned</code>. Cadwyn calls it after its own adjustments, including required version headers and servers for mounted apps or a proxy's root path, immediately before serialization.</p>
+<p>For example, add a component used by a client SDK even though no endpoint references it, only in the version that needs it. Pass <code>ref_template</code> to <code>model_json_schema()</code> and move its <code>$defs</code> into <code>components.schemas</code> so that references to nested models resolve. The example raises an error instead of overwriting a different component with the same name:</p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Union</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">cadwyn</span><span class="w"> </span><span class="kn">import</span> <span class="n">Cadwyn</span><span class="p">,</span> <span class="n">Version</span><span class="p">,</span> <span class="n">VersionBundle</span><span class="p">,</span> <span class="n">VersionedAPIRouter</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pydantic</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseModel</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">TraceSpan</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
+    <span class="n">span_id</span><span class="p">:</span> <span class="nb">str</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">TaskMetadata</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
+    <span class="n">trace_id</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">spans</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">TraceSpan</span><span class="p">]</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">customize_openapi</span><span class="p">(</span>
+    <span class="n">schema</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span> <span class="n">version</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="kc">None</span><span class="p">]</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
+    <span class="k">if</span> <span class="n">version</span> <span class="o">==</span> <span class="s2">&quot;2024-01-01&quot;</span><span class="p">:</span>
+        <span class="n">schemas</span> <span class="o">=</span> <span class="n">schema</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="s2">&quot;components&quot;</span><span class="p">,</span> <span class="p">{})</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="s2">&quot;schemas&quot;</span><span class="p">,</span> <span class="p">{})</span>
+        <span class="n">metadata_schema</span> <span class="o">=</span> <span class="n">TaskMetadata</span><span class="o">.</span><span class="n">model_json_schema</span><span class="p">(</span>
+            <span class="n">ref_template</span><span class="o">=</span><span class="s2">&quot;#/components/schemas/</span><span class="si">{model}</span><span class="s2">&quot;</span>
+        <span class="p">)</span>
+        <span class="c1"># Nested models such as TraceSpan become components of their own</span>
+        <span class="n">new_schemas</span> <span class="o">=</span> <span class="n">metadata_schema</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s2">&quot;$defs&quot;</span><span class="p">,</span> <span class="p">{})</span>
+        <span class="n">new_schemas</span><span class="p">[</span><span class="s2">&quot;TaskMetadata&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">metadata_schema</span>
+        <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">component</span> <span class="ow">in</span> <span class="n">new_schemas</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+            <span class="c1"># Never overwrite a component that endpoints already reference</span>
+            <span class="k">if</span> <span class="n">schemas</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">component</span><span class="p">)</span> <span class="o">!=</span> <span class="n">component</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                    <span class="sa">f</span><span class="s2">&quot;OpenAPI already has a different </span><span class="si">{</span><span class="n">name</span><span class="si">!r}</span><span class="s2"> component&quot;</span>
+                <span class="p">)</span>
+    <span class="k">return</span> <span class="n">schema</span>
+
+
+<span class="n">app</span> <span class="o">=</span> <span class="n">Cadwyn</span><span class="p">(</span>
+    <span class="n">versions</span><span class="o">=</span><span class="n">VersionBundle</span><span class="p">(</span><span class="n">Version</span><span class="p">(</span><span class="s2">&quot;2024-01-01&quot;</span><span class="p">),</span> <span class="n">Version</span><span class="p">(</span><span class="s2">&quot;2023-01-01&quot;</span><span class="p">)),</span>
+    <span class="n">openapi_customizer</span><span class="o">=</span><span class="n">customize_openapi</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">router</span> <span class="o">=</span> <span class="n">VersionedAPIRouter</span><span class="p">()</span>
+
+
+<span class="nd">@router</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;/tasks&quot;</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">get_tasks</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
+    <span class="k">return</span> <span class="p">[</span><span class="s2">&quot;example-task&quot;</span><span class="p">]</span>
+
+
+<span class="n">app</span><span class="o">.</span><span class="n">generate_and_include_versioned_routers</span><span class="p">(</span><span class="n">router</span><span class="p">)</span>
+</code></pre></div>
+<p>Return the edited dict or a replacement dict. Any other return value, including <code>None</code>, raises a <code>TypeError</code> naming the callback; exceptions raised by the callback propagate. Each request gets a freshly generated dict, and Cadwyn does not cache customized schemas. Omitting the callback or passing <code>None</code> preserves the existing output.</p>
 <h2 id="custom-docs-static-assets">Custom docs static assets<a class="headerlink" href="#custom-docs-static-assets" title="Permanent link">&para;</a></h2>
 <p>By default, Swagger UI and ReDoc load JavaScript and CSS from CDNs. You can override these URLs to serve assets locally:</p>
 <div class="highlight"><pre><span></span><code><span class="n">app</span> <span class="o">=</span> <span class="n">Cadwyn</span><span class="p">(</span>
